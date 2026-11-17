@@ -1,4 +1,3 @@
-use crate::type_def::Fixed;
 use itertools::Itertools;
 
 use crate::layout::layout::Layout;
@@ -11,6 +10,7 @@ use std::io::Read;
 use std::path::PathBuf;
 
 const ROOT: &str = "static";
+
 pub struct DataFetch {}
 
 impl DataFetch
@@ -35,7 +35,7 @@ impl DataFetch
     {
         let paths: Vec<&str> = Vec::from(["layouts", language]);
 
-        return Self::files_in(paths);
+        Self::files_in(paths)
     }
 
     pub fn load_layouts(fetch: ReadDir) -> HashMap<String, Layout>
@@ -44,22 +44,28 @@ impl DataFetch
 
         let mut layouts = HashMap::new();
 
-        for entry in fetch.flatten().into_iter()
+        for entry in fetch
         {
-            if entry.path().extension().unwrap() != "txt"
-            {
-                continue;
-            }
+            let e = entry.unwrap();
+            let path = e.path();
 
-            let string = read_to_string(entry.path());
-
-            let name = entry.file_name().to_str().unwrap().to_string();
+            let name = e.file_name().to_str().unwrap().to_string();
             let name = name[.. name.len() - ".txt".len()].to_string();
 
-            layouts.insert(name, Self::parse_layout(&string.unwrap().as_str()));
+            if let Some(extension) = path.extension()
+            {
+                if extension != "txt"
+                {
+                    continue;
+                }
+
+                let string = read_to_string(path).unwrap();
+
+                layouts.insert(name, Self::parse_layout(string.as_str()));
+            }
         }
 
-        return layouts;
+        layouts
     }
 
     pub fn parse_layout(string: &str) -> Layout
@@ -70,11 +76,10 @@ impl DataFetch
             .to_string()
             .chars()
             .filter(|x| !x.is_whitespace())
-            .into_iter()
             .enumerate()
             .for_each(|(i, c)| layout[i] = c);
 
-        return Layout::from(layout);
+        Layout::from(layout)
     }
 
     pub fn language_data_file(language_name: &str) -> File
@@ -85,10 +90,10 @@ impl DataFetch
             language_name.to_lowercase()
         );
 
-        return File::open(file_path).unwrap();
+        File::open(file_path).unwrap()
     }
 
-    pub fn chars_in_languages_default() -> HashMap<String, Fixed<char>>
+    pub fn chars_in_languages_default() -> HashMap<String, [char; 30]>
     {
         let mut f = File::open("languages_default.cfg")
             .expect("No 'languages_default.cfg' file found in the root folder.");
@@ -96,10 +101,10 @@ impl DataFetch
         let mut file_contents = String::new();
         f.read_to_string(&mut file_contents).unwrap();
 
-        return Self::parse_lines(&mut file_contents);
+        Self::parse_lines(&mut file_contents)
     }
 
-    fn parse_lines(file_contents: &mut String) -> HashMap<String, Fixed<char>>
+    fn parse_lines(file_contents: &mut str) -> HashMap<String, [char; 30]>
     {
         let mut parsed = HashMap::new();
 
@@ -115,10 +120,10 @@ impl DataFetch
             Self::insert_from_line(&mut parsed, line);
         }
 
-        return parsed.try_into().unwrap();
+        parsed
     }
 
-    fn insert_from_line(hash_map: &mut HashMap<String, Fixed<char>>, line: &str)
+    fn insert_from_line(hash_map: &mut HashMap<String, [char; 30]>, line: &str)
     {
         let split = line.split(':').collect_vec();
 
@@ -137,7 +142,7 @@ impl DataFetch
             panic!("No specified language");
         }
 
-        let chars: Fixed<char> = split[1].trim().chars().collect_vec().try_into().unwrap();
+        let chars: [char; 30] = split[1].trim().chars().collect_vec().try_into().unwrap();
 
         if chars.len() != 30
         {
@@ -146,7 +151,7 @@ impl DataFetch
 
         for language in languages
         {
-            hash_map.entry(language).or_insert(chars.clone());
+            hash_map.entry(language).or_insert(chars);
         }
     }
 }

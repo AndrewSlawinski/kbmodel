@@ -21,7 +21,7 @@ impl<T: NGramConstraint, const N: usize> Index<usize> for NGram<T, N>
 
     fn index(&self, index: usize) -> &Self::Output
     {
-        return &self.inner[index];
+        &self.inner[index]
     }
 }
 
@@ -30,7 +30,7 @@ impl<const N: usize> NGram<Finger, N>
 {
     pub const fn new(f: [Finger; N]) -> Self
     {
-        return Self { inner: f };
+        Self { inner: f }
     }
 
     fn is_alternate(&self) -> bool
@@ -48,7 +48,7 @@ impl<const N: usize> NGram<Finger, N>
             }
         }
 
-        return N > 1;
+        N > 1
     }
 
     const fn is_same_finger_skipgram(&self) -> bool
@@ -58,7 +58,7 @@ impl<const N: usize> NGram<Finger, N>
             return false;
         }
 
-        return self.inner[0].eq(self.inner[2]);
+        self.inner[0].eq(self.inner[2])
     }
 
     fn is_roll(&self) -> bool
@@ -81,7 +81,7 @@ impl<const N: usize> NGram<Finger, N>
             }
         }
 
-        return false;
+        false
     }
 
     fn is_inroll(&self) -> bool
@@ -104,7 +104,7 @@ impl<const N: usize> NGram<Finger, N>
             }
         }
 
-        return false;
+        false
     }
 
     fn is_outroll(&self) -> bool
@@ -127,12 +127,12 @@ impl<const N: usize> NGram<Finger, N>
             }
         }
 
-        return false;
+        false
     }
 
     fn is_one_hand(&self) -> bool
     {
-        return self.inner.iter().all(|x| x.hand() == self.inner[0].hand());
+        self.inner.iter().all(|x| x.hand() == self.inner[0].hand())
     }
 
     fn is_redirect(&self) -> bool
@@ -142,13 +142,12 @@ impl<const N: usize> NGram<Finger, N>
             return false;
         }
 
-        return self.is_one_hand()
-            && (self.inner[0].lt(self.inner[1]) == self.inner[1].gt(self.inner[2]));
+        self.is_one_hand() && (self.inner[0].lt(self.inner[1]) == self.inner[1].gt(self.inner[2]))
     }
 
     fn is_bad_redirect(&self) -> bool
     {
-        return self.is_redirect() && self.inner.iter().any(|x| x.is_bad());
+        self.is_redirect() && self.inner.iter().any(|x| x.is_bad())
     }
 
     fn is_same_finger_ngram(&self, n: u8) -> bool
@@ -168,7 +167,7 @@ impl<const N: usize> NGram<Finger, N>
             }
         }
 
-        return false;
+        false
     }
 }
 
@@ -177,9 +176,7 @@ impl<const N: usize> From<&[char; N]> for NGram<char, N>
 {
     fn from(value: &[char; N]) -> Self
     {
-        return Self {
-            inner: value.clone(),
-        };
+        Self { inner: *value }
     }
 }
 
@@ -188,9 +185,7 @@ impl<const N: usize> From<&[u8; N]> for NGram<u8, N>
 {
     fn from(value: &[u8; N]) -> Self
     {
-        return Self {
-            inner: value.clone(),
-        };
+        Self { inner: *value }
     }
 }
 
@@ -206,7 +201,7 @@ impl<const N: usize> From<&[&NGram<char, 1>; N]> for NGram<char, N>
             .enumerate()
             .for_each(|(i, t)| v[i] = t.inner.to_vec()[0]);
 
-        return Self::from(&v);
+        Self::from(&v)
     }
 }
 
@@ -215,13 +210,13 @@ impl<const N: usize> std::fmt::Display for NGram<Finger, N>
 {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result
     {
-        let mut form = "".to_string();
+        let mut format = "".to_string();
 
         for i in 0 .. self.inner.len()
         {
-            form += format!("{} ", self.inner[i]).as_str();
+            format += format!("{} ", self.inner[i]).as_str();
         }
 
-        return write!(f, "{}", form);
+        write!(f, "{format}")
     }
 }

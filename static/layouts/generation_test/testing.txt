@@ -1,0 +1,73 @@
+
+
+r c j d k b h u o y
+x f s q m n l e a i
+z g v t w p / , . ;
+
+r c j d f b l u o y
+x g s q h n m e a i
+z w v t k p / , . ;
+
+j c s d k b h u o y
+r f v q m n l e a i
+x g z t w p / , . ;
+
+j c s d f b l u o y
+r g v q h n m e a i
+x w z t k p / , . ;
+
+j c s d k b h u o y
+r f v q m n l e a i
+z g x t w p / , . ;
+
+j c s d f b l u o y
+r g v q h n m e a i
+z w x t k p / , . ;
+
+c r j d k b h u o y
+f x s q m n l e a i
+g / v t w p z , . ;
+
+c r s d k b h u o y
+f x v q m n j e a i
+g / z t w p l , . ;
+
+c r s d k b h u o y
+f z v q m n j e a i
+g / x t w p l , . ;
+
+c r j d k b h u o y
+f z s q m n l e a i
+g / v t w p x , . ;
+
+c j s d k b h u o y
+f r v q m n l e a i
+g / x t w p z , . ;
+
+c j s d k b h u o y
+f r v q m n l e a i
+g / z t w p x , . ;
+
+r c j d f b l u o y
+x g s q h n m e a i
+/ w v t k p z , . ;
+
+r c s d f b j u o y
+x g v q h n l e a i
+/ w z t k p m , . ;
+
+c r s d f b j u o y
+g z v q h n l e a i
+w / x t k p m , . ;
+
+c r j d f b l u o y
+g z s q h n m e a i
+w / v t k p x , . ;
+
+c j s d f b l u o y
+g r v q h n m e a i
+w / x t k p z , . ;
+
+c j s d f b l u o y
+g r v q h n m e a i
+w / z t k p x , . ;

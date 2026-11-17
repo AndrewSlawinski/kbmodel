@@ -1,180 +1,228 @@
 use crate::stats::predicates::Predicates;
-use crate::stats::stat_type::StatType::*;
+use crate::stats::stat_type::StatTypes::*;
 
+#[allow(non_camel_case_types)]
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Hash)]
-pub enum StatType
+pub enum StatTypes
 {
-    LSameFinger,
-    RSameFinger,
-
-    LLateralStretch,
-    RLateralStretch,
-
-    LInward,
-    RInward,
-
-    LOutward,
-    ROutward,
-
-    LUpward,
-    RUpward,
-
-    LDownward,
-    RDownward,
-
-    LAlternate,
-    RAlternate,
-
-    LRepeat,
-    RRepeat,
-
-    LRowSkip,
-    RRowSkip,
-
-    LScissor,
-    RScissor,
-
-    LRedirect,
-    RRedirect,
-
-    LIndex,
-    LMiddle,
-    LRing,
-    LPinky,
-
-    RIndex,
-    RMiddle,
-    RRing,
-    RPinky,
-
-    LUpper,
-    LCentre,
-    LLower,
-
-    RUpper,
-    RCentre,
-    RLower,
+    SF,
+    SF_JUMP,
+    SF_SLIDE,
+    LS,
+    IN,
+    OUT,
+    UP,
+    DOWN,
+    ALTERNATE,
+    REPEAT,
+    ROW_SKIP,
+    SCISSOR,
+    REDIRECT,
+    INDEX,
+    MIDDLE,
+    RING,
+    LITTLE,
+    TOP_ROW,
+    HOME_ROW,
+    BOTTOM_ROW,
 }
 
-impl StatType
+impl StatTypes
 {
-    #[inline]
-    pub fn f(&self) -> fn(a: &[u8]) -> bool
+    pub const fn test_get_predicates(&self) -> Vec<fn(array: &[u8]) -> bool>
     {
-        return match self
+        match self
         {
-            | LSameFinger => Predicates::is_lh_sf,
-            | RSameFinger => Predicates::is_rh_sf,
+            | SF =>
+            {
+                vec![]
+            },
 
-            | LLateralStretch => Predicates::is_lh_ls,
-            | RLateralStretch => Predicates::is_rh_ls,
+            | SF_JUMP =>
+            {
+                vec![]
+            },
 
-            | LAlternate => Predicates::is_lh_alternate,
-            | RAlternate => Predicates::is_rh_alternate,
+            | SF_SLIDE =>
+            {
+                vec![]
+            },
 
-            | LRedirect => Predicates::is_lh_redirect,
-            | RRedirect => Predicates::is_rh_redirect,
+            | LS =>
+            {
+                vec![]
+            },
 
-            | LRepeat => Predicates::is_lh_repeat,
-            | RRepeat => Predicates::is_rh_repeat,
+            | IN =>
+            {
+                vec![]
+            },
 
-            | LScissor => Predicates::is_lh_scissor,
-            | RScissor => Predicates::is_rh_scissor,
+            | OUT =>
+            {
+                vec![]
+            },
 
-            | LRowSkip => Predicates::is_lh_row_skip,
-            | RRowSkip => Predicates::is_rh_row_skip,
+            | UP =>
+            {
+                vec![]
+            },
 
-            | LInward => Predicates::is_lh_inroll,
-            | RInward => Predicates::is_rh_inroll,
+            | DOWN =>
+            {
+                vec![]
+            },
 
-            | LOutward => Predicates::is_lh_outroll,
-            | ROutward => Predicates::is_rh_outroll,
+            | ALTERNATE =>
+            {
+                vec![]
+            },
 
-            | LUpward => Predicates::is_lh_uproll,
-            | RUpward => Predicates::is_rh_uproll,
+            | REPEAT =>
+            {
+                vec![]
+            },
 
-            | LDownward => Predicates::is_lh_downroll,
-            | RDownward => Predicates::is_rh_downroll,
+            | ROW_SKIP =>
+            {
+                vec![]
+            },
 
-            | LPinky => |a| a[0] % 10 == 0,
-            | LRing => |a| a[0] % 10 == 1,
-            | LMiddle => |a| a[0] % 10 == 2,
-            | LIndex => |a| a[0] % 10 == 3 || a[0] % 10 == 4,
+            | SCISSOR =>
+            {
+                vec![]
+            },
 
-            | RPinky => |a| a[0] % 10 == 9,
-            | RRing => |a| a[0] % 10 == 8,
-            | RMiddle => |a| a[0] % 10 == 7,
-            | RIndex => |a| a[0] % 10 == 6 || a[0] % 10 == 5,
+            | REDIRECT =>
+            {
+                vec![]
+            },
 
-            | LUpper => |a| a[0] / 10 == 0 && a[0] % 10 < 5,
-            | LCentre => |a| a[0] / 10 == 1 && a[0] % 10 < 5,
-            | LLower => |a| a[0] / 10 == 2 && a[0] % 10 < 5,
+            | INDEX =>
+            {
+                vec![]
+            },
 
-            | RUpper => |a| a[0] / 10 == 0 && a[0] % 10 > 4,
-            | RCentre => |a| a[0] / 10 == 1 && a[0] % 10 > 4,
-            | RLower => |a| a[0] / 10 == 2 && a[0] % 10 > 4,
-        };
+            | MIDDLE =>
+            {
+                vec![]
+            },
+
+            | RING =>
+            {
+                vec![]
+            },
+
+            | LITTLE =>
+            {
+                vec![]
+            },
+
+            | TOP_ROW =>
+            {
+                vec![]
+            },
+
+            | HOME_ROW =>
+            {
+                vec![]
+            },
+
+            | BOTTOM_ROW =>
+            {
+                vec![]
+            },
+        }
     }
 
-    pub const fn bigram() -> [StatType; 20]
+    #[inline]
+    pub const fn get_predicate_fn(&self) -> fn(array: &[u8]) -> bool
     {
-        return [
-            LSameFinger,
-            RSameFinger,
-            LLateralStretch,
-            RLateralStretch,
-            LAlternate,
-            RAlternate,
-            LRepeat,
-            RRepeat,
-            LScissor,
-            RScissor,
-            LRowSkip,
-            RRowSkip,
-            LInward,
-            RInward,
-            LOutward,
-            ROutward,
-            LUpward,
-            RUpward,
-            LDownward,
-            RDownward,
-        ];
+        match self
+        {
+            | SF => Predicates::is_same_finger_gram,
+            | SF_JUMP => Predicates::is_bad_same_finger_gram,
+            | SF_SLIDE => Predicates::is_slide,
+            | LS => Predicates::is_lateral_stretch,
+            | ALTERNATE => Predicates::is_alternate,
+            | REDIRECT => Predicates::is_redirect,
+            | REPEAT => Predicates::is_repeat,
+            | SCISSOR => Predicates::is_scissor,
+            | ROW_SKIP => Predicates::is_row_skip,
+            | IN => Predicates::is_inroll,
+            | OUT => Predicates::is_outroll,
+            | UP => Predicates::is_uproll,
+            | DOWN => Predicates::is_downroll,
+
+            | LITTLE => |array| array[0] % 10 == 9 || array[0] % 10 == 0,
+            | RING => |array| array[0] % 10 == 8 || array[0] % 10 == 1,
+            | MIDDLE => |array| array[0] % 10 == 7 || array[0] % 10 == 2,
+            | INDEX =>
+            {
+                |array| {
+                    match array[0] % 10
+                    {
+                        | 3 ..= 6 => true,
+                        | _ => false,
+                    }
+                }
+            },
+            | TOP_ROW => |array| array[0] / 10 == 0,
+            | HOME_ROW => |array| array[0] / 10 == 1,
+            | BOTTOM_ROW => |array| array[0] / 10 == 2,
+        }
     }
 
-    pub const fn trigram() -> [StatType; 22]
+    pub fn get_weight(&self) -> f32
     {
-        return [
-            LSameFinger,
-            RSameFinger,
-            LLateralStretch,
-            RLateralStretch,
-            LAlternate,
-            RAlternate,
-            LRedirect,
-            RRedirect,
-            LRepeat,
-            RRepeat,
-            LScissor,
-            RScissor,
-            LRowSkip,
-            RRowSkip,
-            LInward,
-            RInward,
-            LOutward,
-            ROutward,
-            LUpward,
-            RUpward,
-            LDownward,
-            RDownward,
-        ];
+        match self
+        {
+            | SF_JUMP => 3.0,
+            | SF_SLIDE => 0.9,
+            | LS => 2.2,
+            | ROW_SKIP => 2.4,
+            | SCISSOR => 2.6,
+            | REPEAT => 1.0,
+            | SF => 2.2,
+
+            | IN => 1.0,
+            | OUT => 0.8,
+            | UP => 1.0,
+            | DOWN => 1.3,
+
+            | ALTERNATE => 0.9,
+            | REDIRECT => 1.4,
+
+            // Fingers
+            | INDEX => 0.8,
+            | MIDDLE => 1.0,
+            | RING => 1.3,
+            | LITTLE => 1.6,
+
+            // Rows
+            | TOP_ROW => 1.0,
+            | HOME_ROW => 0.5,
+            | BOTTOM_ROW => 1.0,
+        }
     }
 
-    pub const fn character() -> [StatType; 14]
+    pub fn bigrams() -> Vec<StatTypes>
     {
-        return [
-            LIndex, RIndex, LMiddle, RMiddle, LRing, RRing, LPinky, RPinky, LUpper, RUpper,
-            LCentre, RCentre, LLower, RLower,
-        ];
+        vec![
+            SF, SF_JUMP, SF_SLIDE, LS, ALTERNATE, REPEAT, SCISSOR, ROW_SKIP, IN, OUT, UP, DOWN,
+        ]
+    }
+
+    pub fn trigrams() -> Vec<StatTypes>
+    {
+        vec![
+            SF, SF_JUMP, SF_SLIDE, LS, ALTERNATE, REDIRECT, REPEAT, SCISSOR, ROW_SKIP, IN, OUT, UP,
+            DOWN,
+        ]
+    }
+
+    pub fn columns() -> Vec<StatTypes>
+    {
+        vec![INDEX, MIDDLE, RING, LITTLE, TOP_ROW, HOME_ROW, BOTTOM_ROW]
     }
 }

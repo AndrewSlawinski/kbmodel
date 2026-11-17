@@ -1,0 +1,1 @@
+{"version": "0.0.1", "name": "dotnet-bsp", "languages": ["csharp"], "argv": ["dotnet", "exec", "/home/simplicity/.local/share/nvim/mason/packages/dotnet-bsp/bin/dotnet-bsp.dll", "--logLevel=Debug", "--extensionLogDirectory", "."], "bspVersion": "2.1.1"}

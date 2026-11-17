@@ -12,6 +12,6 @@ impl ApproxEq for f32
         let a = (self * factor).trunc();
         let b = (other * factor).trunc();
 
-        return a == b;
+        a == b
     }
 }

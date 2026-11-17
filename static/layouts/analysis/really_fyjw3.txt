@@ -1,0 +1,129 @@
+v m h g j ; w u o y
+s t n d p q r e a i
+f k b c x z l ' . ,
+
+
+CHARACTER:
+L_INDEX           0.2120%
+R_INDEX           4.1188%
+L_MIDDLE          1.4881%
+R_MIDDLE         11.7082%
+L_RING            0.8044%
+R_RING            7.9187%
+L_LITTLE          2.1242%
+R_LITTLE          7.0731%
+L_TOP_ROW         0.1724%
+R_TOP_ROW         1.9229%
+L_HOME_ROW        2.0764%
+R_HOME_ROW        7.0731%
+L_BOTTOM_ROW      0.2120%
+R_BOTTOM_ROW      4.1188%
+
+BIGRAM:
+L_SF              0.2342%
+R_SF              0.4306%
+L_SF_JUMP         0.0087%
+R_SF_JUMP         0.0302%
+L_SF_SLIDE        0.0520%
+R_SF_SLIDE        0.3475%
+L_LS              0.7186%
+R_LS              0.3650%
+L_ALTERNATE      29.3493%
+R_ALTERNATE      28.3940%
+L_REPEATE         0.1199%
+R_REPEATE         2.6078%
+L_SCISSOR         0.6637%
+R_SCISSOR         1.6483%
+L_ROW_JUMP        0.6724%
+R_ROW_JUMP        1.6785%
+
+DISJOINT:
+L_SF              2.4311%
+R_SF              1.2997%
+L_SF_JUMP         0.2083%
+R_SF_JUMP         0.0084%
+L_SF_SLIDE        1.2386%
+R_SF_SLIDE        0.6576%
+L_LS              1.1911%
+R_LS              0.0227%
+L_ALTERNATE       0.0000%
+R_ALTERNATE       0.0000%
+L_REPEATE         0.0703%
+R_REPEATE         2.3265%
+L_SCISSOR         0.8865%
+R_SCISSOR         0.3601%
+L_ROW_JUMP        1.0948%
+R_ROW_JUMP        0.3685%
+
+S1:
+L_SF              2.8359%
+R_SF              2.7038%
+L_SF_JUMP         0.2268%
+R_SF_JUMP         0.3180%
+L_SF_SLIDE        1.3598%
+R_SF_SLIDE        1.3492%
+L_LS              1.3555%
+R_LS              0.1961%
+L_ALTERNATE      25.6201%
+R_ALTERNATE      26.6903%
+L_REPEATE         0.0972%
+R_REPEATE         3.3119%
+L_SCISSOR         0.9464%
+R_SCISSOR         1.1820%
+L_ROW_JUMP        1.1732%
+R_ROW_JUMP        1.5000%
+
+S2:
+L_SF              3.7359%
+R_SF              3.5285%
+L_SF_JUMP         0.1868%
+R_SF_JUMP         0.4276%
+L_SF_SLIDE        1.2378%
+R_SF_SLIDE        1.5311%
+L_LS              2.1126%
+R_LS              0.1321%
+L_ALTERNATE      24.0241%
+R_ALTERNATE      19.0508%
+L_REPEATE         0.3249%
+R_REPEATE         5.1936%
+L_SCISSOR         1.5018%
+R_SCISSOR         0.9146%
+L_ROW_JUMP        1.6887%
+R_ROW_JUMP        1.3422%
+
+S3:
+L_SF              3.7359%
+R_SF              3.5285%
+L_SF_JUMP         0.1868%
+R_SF_JUMP         0.4276%
+L_SF_SLIDE        1.2378%
+R_SF_SLIDE        1.5311%
+L_LS              2.1126%
+R_LS              0.1321%
+L_ALTERNATE      24.0241%
+R_ALTERNATE      19.0508%
+L_REPEATE         0.3249%
+R_REPEATE         5.1936%
+L_SCISSOR         1.5018%
+R_SCISSOR         0.9146%
+L_ROW_JUMP        1.6887%
+R_ROW_JUMP        1.3422%
+
+TRIGRAM:
+L_SF              0.0008%
+R_SF              0.0015%
+L_SF_JUMP         0.0000%
+R_SF_JUMP         0.0000%
+L_SF_SLIDE        0.0000%
+R_SF_SLIDE        0.0000%
+L_LS              0.0346%
+R_LS              0.1741%
+L_ALTERNATE      16.0271%
+R_ALTERNATE      12.9727%
+L_REPEATE         0.0006%
+R_REPEATE         0.0245%
+L_SCISSOR         0.0014%
+R_SCISSOR         0.1013%
+L_ROW_JUMP        0.0021%
+R_ROW_JUMP        0.1047%
+

@@ -5,7 +5,6 @@ use crate::layout::keyboard_type::KeyboardType::{
     Ortho,
     RowstagDefault,
 };
-use crate::type_def::Fixed;
 use itertools::Itertools;
 use serde::Deserialize;
 
@@ -24,9 +23,9 @@ pub enum KeyboardType
 
 impl KeyboardType
 {
-    pub const fn get_effort_map(&self) -> Fixed<f32>
+    pub const fn get_effort_map(&self) -> [f32; 30]
     {
-        return match self
+        match self
         {
             | IsoAngle =>
             {
@@ -63,7 +62,7 @@ impl KeyboardType
                     1.0, 1.1, 1.3, 1.7, 3.4, 2.6, 2.2, 1.8, 3.2, 3.2, 1.8, 2.2, 2.6, 3.4,
                 ]
             },
-        };
+        }
     }
 }
 
@@ -74,7 +73,7 @@ impl From<String> for KeyboardType
         let lower = value.to_lowercase();
         let split = lower.split_whitespace().collect_vec();
 
-        return match split.len()
+        match split.len()
         {
             | 1 =>
             {
@@ -96,6 +95,6 @@ impl From<String> for KeyboardType
                 }
             },
             | _ => panic!("Couldn't match keyboard type."),
-        };
+        }
     }
 }

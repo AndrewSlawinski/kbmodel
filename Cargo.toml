@@ -6,24 +6,18 @@ lto = "fat"
 # rustflags = ["-Z", "share-generics=y"]
 
 [package]
-name = "oxeylyzer"
+name = "kbmodel"
 version = "0.1.0"
-authors = ["O_X_E_Y <lucoerlemans37@gmail.com>"]
-edition = "2021"
+authors = ["AndrewSlawinski <andrewski_@hotmail.com>"]
+edition = "2024"
 
 [workspace]
-members = ["kbmodel-ui",
+members = [
+
     "kbmodel-core",
     "kbmodel-repl"
 ]
 
-[dependencies]
-kbmodel-core = { path = "./kbmodel-core" }
-kbmodel-repl = { path = "./kbmodel-repl" }
-
-[dev-dependencies]
-diol = { version = "0.8.3", default-features = false }
-
 [[bin]]
-name = "oxeylyzer"
+name = "kbmodel"
 path = "./kbmodel-repl/src/bin/main.rs"

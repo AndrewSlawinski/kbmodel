@@ -16,11 +16,11 @@ impl std::ops::Not for Hand
 
     fn not(self) -> Self::Output
     {
-        return match self
+        match self
         {
             | Left => Right,
             | Right => Left,
-        };
+        }
     }
 }
 
@@ -28,6 +28,6 @@ impl From<Finger> for Hand
 {
     fn from(value: Finger) -> Self
     {
-        return value.hand();
+        value.hand()
     }
 }

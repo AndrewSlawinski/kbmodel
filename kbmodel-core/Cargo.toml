@@ -4,16 +4,12 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-glob = "0.3.1"
-toml = "0.8.19"
-itertools = "0.13.0"
-serde = { version = "1.0.210", features = ["derive"] }
-serde_json = "1.0.128"
-rayon = "1.10.0"
-file-chunker = "0.1.1"
-indexmap = { version = "2.5.0", features = ["serde"] }
-ansi_rgb = { git = "https://github.com/O-X-E-Y/ansi_rgb" }
-smartstring = { git = "https://github.com/O-X-E-Y/smartstring", features = ["serde"] }
+toml = "1.1.2"
+itertools = "0.14.0"
+serde = { version = "1.0.228", features = ["derive"] }
+rayon = "1.11.0"
+indexmap = { version = "2.13.1", features = ["serde"] }
 num-traits = "0.2.19"
 num-derive = "0.4.2"
-futures = "0.3.30"
+futures = "0.3.31"
+num-bigint = "0.4"

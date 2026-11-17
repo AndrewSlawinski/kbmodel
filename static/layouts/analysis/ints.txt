@@ -1,0 +1,98 @@
+f o u m j q g d p ,
+h a e r x v s t n i
+z ' / l w y c k b .
+
+
+CHARACTER:
+INDEX             3.0499%
+MIDDLE            0.8044%
+RING              1.4881%
+LITTLE            0.0959%
+TOP_ROW           2.0764%
+HOME_ROW          7.0731%
+BOTTOM_ROW        1.4881%
+
+BIGRAM:
+SF                1.0518%
+SF_JUMP           0.0623%
+SF_SLIDE          0.4965%
+LS                3.6761%
+ALTERNATE        45.9516%
+REPEAT            2.7277%
+SCISSOR           0.2321%
+ROW_SKIP          2.1112%
+IN               27.8009%
+OUT              16.1586%
+UP                9.5625%
+DOWN             10.3244%
+
+DISJOINT:
+SF                3.2347%
+SF_JUMP           0.3209%
+SF_SLIDE          1.1944%
+LS                1.3341%
+ALTERNATE         1.4041%
+REPEAT            1.5552%
+SCISSOR           0.2018%
+ROW_SKIP          1.5309%
+IN                8.3798%
+OUT               7.4680%
+UP                4.9495%
+DOWN              3.6159%
+
+S1:
+SF                6.4022%
+SF_JUMP           0.5792%
+SF_SLIDE          2.4515%
+LS                3.2609%
+ALTERNATE        50.8111%
+REPEAT            3.4091%
+SCISSOR           0.5210%
+ROW_SKIP          3.1350%
+IN               17.9022%
+OUT              14.9890%
+UP               10.3586%
+DOWN              8.5625%
+
+S2:
+SF                7.2683%
+SF_JUMP           0.4203%
+SF_SLIDE          2.9981%
+LS                2.8468%
+ALTERNATE        43.6785%
+REPEAT            5.5185%
+SCISSOR           0.5460%
+ROW_SKIP          2.7784%
+IN               17.0438%
+OUT              19.7265%
+UP               10.2838%
+DOWN              9.6719%
+
+S3:
+SF                7.2683%
+SF_JUMP           0.4203%
+SF_SLIDE          2.9981%
+LS                2.8468%
+ALTERNATE        43.6785%
+REPEAT            5.5185%
+SCISSOR           0.5460%
+ROW_SKIP          2.7784%
+IN               17.0438%
+OUT              19.7265%
+UP               10.2838%
+DOWN              9.6719%
+
+TRIGRAM:
+SF                0.0410%
+SF_JUMP           0.0002%
+SF_SLIDE          0.0000%
+LS                0.3924%
+ALTERNATE        18.8304%
+REPEAT            0.0251%
+SCISSOR           0.0008%
+ROW_SKIP          0.2253%
+IN                5.2370%
+OUT               1.1080%
+UP                0.3088%
+DOWN              0.2468%
+

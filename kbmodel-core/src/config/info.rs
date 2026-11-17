@@ -13,10 +13,22 @@ impl Default for Info
 {
     fn default() -> Self
     {
-        return Self {
+        Self {
             language: "english".to_string(),
             keyboard_type: KeyboardType::default(),
             trigram_precision: 100000,
-        };
+        }
+    }
+}
+
+impl Info
+{
+    pub fn new(language: &str) -> Self
+    {
+        Self {
+            language: language.to_string(),
+            keyboard_type: KeyboardType::default(),
+            trigram_precision: 100000,
+        }
     }
 }

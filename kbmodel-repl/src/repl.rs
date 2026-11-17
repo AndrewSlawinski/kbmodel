@@ -12,21 +12,28 @@ use kbmodel_core::config::config::Config;
 use kbmodel_core::data_dir::DataFetch;
 use kbmodel_core::language_data::LanguageData;
 use kbmodel_core::layout::layout::Layout;
-use kbmodel_core::stats::alt_stats::AltStats;
-use kbmodel_core::stats::alt_stats::DataSet::{
-    Bigram,
-    Disjoint,
+use kbmodel_core::layout_generator_lazy::LayoutGeneratorLazy;
+use kbmodel_core::stats::data_set::DataSet::{
+    BIGRAM,
+    DISJOINT,
+    S1,
+    S2,
+    S3,
+    TRIGRAM,
 };
 use kbmodel_core::stats::predicates::Predicates;
 use kbmodel_core::stats::stat_matrices::StatMatrices;
-use kbmodel_core::stats::stat_type::StatType::{
-    LSameFinger,
-    RSameFinger,
-};
-use kbmodel_core::type_def::Fixed;
-use std::collections::HashMap;
-use std::io;
+use kbmodel_core::stats::stat_type::StatTypes;
 
+use kbmodel_core::stats::statistics::Statistics;
+use kbmodel_core::weights_matrices::WeightsMatrices;
+use std::collections::HashMap;
+use std::fs::File;
+use std::io;
+use std::io::Write;
+use std::ops::Add;
+
+#[allow(dead_code)]
 pub struct Repl
 {
     config: Config,
@@ -35,22 +42,92 @@ pub struct Repl
     layouts: HashMap<String, Layout>,
 }
 
-impl Repl
+impl Default for Repl
 {
-    pub fn new() -> Self
+    fn default() -> Self
     {
         let config = Config::default();
 
-        let language_data = Self::load_language(&config.info.language);
+        let language_data = Self::load_language("english");
 
         let fetch = DataFetch::layout_files_in_language(config.info.language.as_str());
         let layouts = DataFetch::load_layouts(fetch);
 
-        return Self {
+        // TODO: Evidently the predicates and weighting system needs to be redone...
+        let _weights_matrices = WeightsMatrices::new();
+
+        Self {
             layouts,
             config,
             language_data,
-        };
+        }
+    }
+}
+
+impl Repl
+{
+    pub fn generate_layouts(language_data: &LanguageData)
+    {
+        let characters = [
+            'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q',
+            'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '.', ',', '/', ';',
+        ];
+
+        let gg = LayoutGeneratorLazy::combinations_score_total(
+            &characters,
+            &language_data.bigrams,
+            &language_data.trigrams,
+        );
+
+        let mut n = [[0 as char; 3]; 4060];
+
+        for (i, g) in gg.iter().enumerate()
+        {
+            n[i] = g.0;
+        }
+
+        let ll = LayoutGeneratorLazy::iterate_layouts(&n);
+
+        let mut ls = Vec::new();
+
+        for (j, l) in ll.iter().enumerate()
+        {
+            let mut string = String::new();
+
+            for i in l.iter().take(10)
+            {
+                string = string.add(format!("{i} ").as_str());
+            }
+
+            string = string[.. string.len() - 1].to_string();
+            string = string.add("\n");
+
+            for i in l.iter().take(20).skip(10)
+            {
+                string = string.add(format!("{i} ").as_str());
+            }
+
+            string = string[.. string.len() - 1].to_string();
+            string = string.add("\n");
+
+            for i in l.iter().take(30).skip(20)
+            {
+                string = string.add(format!("{i} ").as_str());
+            }
+
+            string = string[.. string.len() - 1].to_string();
+
+            println!("{j}:\n{string}\n");
+
+            ls.push(string);
+        }
+
+        let string = ls.iter().fold(String::new(), |a, b| format!("{a}\n\n{b}"));
+
+        std::fs::write(
+            "/home/simplicity/Programming/keyboard_analysis/kbmodel/static/layouts/generation_test/testing.txt",
+            string,
+        ).expect("IDK");
     }
 
     pub fn readline() -> io::Result<String>
@@ -64,7 +141,7 @@ impl Repl
         io::stdout().flush()?;
         io::stdin().read_line(&mut buf)?;
 
-        return Ok(buf);
+        Ok(buf)
     }
 
     pub fn run(&mut self) -> io::Result<()>
@@ -79,7 +156,7 @@ impl Repl
                 continue;
             }
 
-            match self.respond(line)
+            match (&mut *self).respond(line)
             {
                 | Ok(false) => continue,
                 | Ok(true) =>
@@ -120,7 +197,7 @@ impl Repl
             },
         };
 
-        return Ok(false);
+        Ok(false)
     }
 
     fn compare(&mut self, o: Compare)
@@ -156,7 +233,7 @@ impl Repl
             .map(|(a, b)| {
                 if !a.contains("\t")
                 {
-                    format!("{}", &a.get(0 .. 28.min(a.len())).unwrap_or(""),)
+                    (&a.get(0 .. 28.min(a.len())).unwrap_or("")).to_string()
                 }
                 else
                 {
@@ -180,20 +257,32 @@ impl Repl
         println!("{result}");
     }
 
-    fn analyze_preformat(&self, layout: &Layout) -> (AltStats, HeatMap)
+    fn analyze_preformat(&self, layout: &Layout) -> (Statistics, HeatMap)
     {
         use futures::executor::block_on;
 
-        let mut t = StatMatrices::new();
-        block_on(t.compute(&layout.matrix, &self.language_data));
+        let mut t = StatMatrices::default();
+        block_on(t.compute(layout, &self.language_data));
 
-        let mut alt = AltStats::new();
-        block_on(alt.compute(&t));
+        let mut alt = Statistics::new();
+        block_on(alt.compute(layout, &t, &false));
 
         // let stats = LayoutStats::new(&self.language_data, &layout);
-        let heatmap = HeatMap::new(&self.language_data.characters, &layout.matrix);
+        let heatmap = HeatMap::new(&self.language_data.characters, layout);
 
-        return (alt, heatmap);
+        (alt, heatmap)
+    }
+
+    #[allow(unused)]
+    fn get_matrices(&self, layout: Layout) -> StatMatrices
+    {
+        use futures::executor::block_on;
+
+        let mut t = StatMatrices::default();
+
+        block_on(t.compute(&layout.matrix, &self.language_data));
+
+        return t;
     }
 
     fn analyze(&mut self, o: Analyze)
@@ -201,7 +290,7 @@ impl Repl
         let name = o.name_or_number.as_str();
         let layout = self.layout_by_name(name);
 
-        if layout.is_none()
+        if (&layout).is_none()
         {
             return;
         }
@@ -214,7 +303,13 @@ impl Repl
 
         let layout_str = l.1.map.iter().map(|x| format!("\t\t\t {x}")).join("\n");
 
-        println!("{layout_str}\n\n{}", stats.table_format());
+        let analysis = format!("{layout}\n\n{stats}");
+
+        println!("{}", format!("{layout_str}\n\n{stats}"));
+
+        let mut file =
+            File::create("./static/layouts/analysis/".to_owned() + name + ".txt").unwrap();
+        file.write(analysis.to_string().as_bytes()).unwrap();
     }
 
     pub fn rank(&self, rank: Rank)
@@ -226,22 +321,18 @@ impl Repl
             .iter()
             .par_bridge()
             .map(|(name, layout)| {
-                let mut matrices = StatMatrices::new();
+                let mut matrices = StatMatrices::default();
                 block_on(matrices.compute(&layout.matrix, &self.language_data));
 
-                let mut stats = AltStats::new();
-                block_on(stats.compute(&matrices));
+                let mut stats = Statistics::default();
+                block_on(stats.compute(&layout.matrix, &matrices, &false));
 
-                let a = [
-                    stats[&Bigram][&LSameFinger],
-                    stats[&Bigram][&RSameFinger],
-                    stats[&Disjoint][&LSameFinger],
-                    stats[&Disjoint][&RSameFinger],
-                ];
+                let mut metric =
+                    stats.score(&[BIGRAM, DISJOINT, S1, S2, S3], &StatTypes::bigrams());
 
-                let metric = a.into_iter().fold(0., |c, x| c + x);
+                metric += stats.score(&[TRIGRAM], &StatTypes::trigrams());
 
-                return (name, metric);
+                (name, metric)
             })
             .collect::<Vec<_>>();
 
@@ -277,8 +368,7 @@ impl Repl
                 {
                     for j in 0 .. 30
                     {
-                        if Predicates::is_lh_sf(&mut [i as u8, j as u8])
-                            || Predicates::is_rh_sf(&mut [i as u8, j as u8])
+                        if Predicates::is_same_finger_gram(&[i as u8, j as u8])
                         {
                             let c0 = layout.matrix[i];
                             let c1 = layout.matrix[j];
@@ -309,7 +399,7 @@ impl Repl
 
     fn sfts(&self, o: Sfts)
     {
-        return match self.layout_by_name(o.name.as_str())
+        match self.layout_by_name(o.name.as_str())
         {
             | None =>
             {
@@ -327,8 +417,7 @@ impl Repl
                     {
                         for k in 0 .. 30
                         {
-                            if Predicates::is_lh_sf(&mut [i as u8, j as u8, k as u8])
-                                || Predicates::is_rh_sf(&mut [i as u8, j as u8, k as u8])
+                            if Predicates::is_same_finger_gram(&[i as u8, j as u8, k as u8])
                             {
                                 let c0 = layout.matrix[i];
                                 let c1 = layout.matrix[j];
@@ -339,7 +428,7 @@ impl Repl
                                     continue;
                                 }
 
-                                let trigram = format!("{}{}{}", c0, c1, c2);
+                                let trigram = format!("{c0}{c1}{c2}");
                                 let freq = self.language_data.trigrams.get(&trigram).unwrap_or(&0.);
 
                                 v.push((trigram, freq));
@@ -356,14 +445,14 @@ impl Repl
                     .take(top_n)
                     .for_each(|(s, f)| println!("{} {:.5}\n", s, *f * 100.));
             },
-        };
+        }
     }
 
     pub fn ngram(&mut self, ngram: Ngram)
     {
         let ngram = ngram.ngram;
 
-        return match ngram.chars().count()
+        match ngram.chars().count()
         {
             | 1 =>
             {
@@ -388,15 +477,7 @@ impl Repl
 
                 let mut d0 = 0.;
 
-                for c in self.language_data.characters.keys()
-                {
-                    d0 += self
-                        .language_data
-                        .trigrams
-                        .get(&format!("{}{}{}", chars[0], c, chars[1]))
-                        .unwrap_or(&0.0)
-                        * 100.;
-                }
+                self.idk(&chars, &mut d0);
 
                 if chars[0] == chars[1]
                 {
@@ -419,7 +500,9 @@ impl Repl
 
                     let mut d1 = 0.;
 
-                    for c in self.language_data.characters.keys()
+                    self.idk(&chars, &mut d1);
+
+                    /*for c in self.language_data.characters.keys()
                     {
                         d1 += self
                             .language_data
@@ -427,7 +510,7 @@ impl Repl
                             .get(&format!("{}{}{}", chars[1], c, chars[0]))
                             .unwrap_or(&0.0)
                             * 100.;
-                    }
+                    }*/
 
                     println!(
                         "[bigram]: {:.5}%\n\
@@ -475,7 +558,20 @@ impl Repl
                 // Skill issue honestly...
                 println!("Invalid ngram! It must be 1, 2 or 3 chars long. ");
             },
-        };
+        }
+    }
+
+    pub fn idk(&mut self, chars: &[char], d: &mut f32)
+    {
+        for c in self.language_data.characters.keys()
+        {
+            *d += self
+                .language_data
+                .trigrams
+                .get(&format!("{}{}{}", chars[0], c, chars[1]))
+                .unwrap_or(&0.0)
+                * 100.;
+        }
     }
 }
 
@@ -490,7 +586,7 @@ impl Repl
             println!("Layout \"{name}\" does not exist.")
         }
 
-        return self.layouts.get(name).cloned();
+        self.layouts.get(name).cloned()
     }
 
     fn load_language(language: &str) -> LanguageData
@@ -503,7 +599,7 @@ impl Repl
 
         let language_data = serde_json::from_str(contents.as_str()).unwrap();
 
-        return language_data;
+        language_data
     }
 }
 
@@ -528,10 +624,10 @@ impl HeatMap
 
         let formatted = c.to_string().fg(heat);
 
-        return format!("{formatted}");
+        format!("{formatted}")
     }
 
-    pub fn new(data: &HashMap<String, f32>, chars: &Fixed<char>) -> Self
+    pub fn new(data: &HashMap<String, f32>, chars: &[char; 30]) -> Self
     {
         let mut maps = Vec::new();
         let mut row = String::new();
@@ -560,6 +656,6 @@ impl HeatMap
 
         maps.push(row);
 
-        return Self { map: maps };
+        Self { map: maps }
     }
 }
