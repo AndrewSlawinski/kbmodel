@@ -13,6 +13,7 @@
 //! so in the commit message.
 
 use futures::executor::block_on;
+use kbmodel_core::analysis::Analysis;
 use kbmodel_core::data_dir::DataFetch;
 use kbmodel_core::hand::finger::Finger;
 use kbmodel_core::hand::hand::Hand;
@@ -61,19 +62,19 @@ fn layout_file(name: &str) -> Layout
     DataFetch::parse_layout(raw.as_str())
 }
 
-/// Run the real analysis pipeline: matrices, then statistics.
+/// Run the real analysis pipeline through the core's `analysis` module —
+/// the same seam the REPL (and later a GUI) crosses.
 fn pipeline(layout: &Layout, lang: &LanguageData) -> (StatMatrices, Statistics)
 {
-    let mut matrices = StatMatrices::default();
-    block_on(matrices.compute(layout, lang));
+    let analysis = Analysis::new(layout, lang, false);
 
-    let mut stats = Statistics::new();
-    block_on(stats.compute(&layout.matrix, &matrices, &false));
-
-    (matrices, stats)
+    (analysis.matrices, analysis.stats)
 }
 
-/// The ranking recipe hardcoded at kbmodel-repl/src/repl.rs:330-333.
+/// Reference copy of the ranking recipe (formerly hardcoded at
+/// kbmodel-repl/src/repl.rs:330-333, now owned by `Analysis::rank_metric`).
+/// Kept so the golden tests cross-check the module's recipe against an
+/// independent recomputation from the same statistics.
 fn rank_metric(stats: &Statistics) -> f32
 {
     let mut metric = stats.score(&[BIGRAM, DISJOINT, S1, S2, S3], &StatTypes::bigrams());
@@ -108,7 +109,8 @@ fn golden_rank_metric_per_layout()
     for (name, big, tri, total) in cases
     {
         let layout = layout_file(name);
-        let (_matrices, stats) = pipeline(&layout, &lang);
+        let analysis = Analysis::new(&layout, &lang, false);
+        let stats = &analysis.stats;
 
         let got_big = stats.score(&[BIGRAM, DISJOINT, S1, S2, S3], &StatTypes::bigrams());
         let got_tri = stats.score(&[TRIGRAM], &StatTypes::trigrams());
@@ -116,15 +118,21 @@ fn golden_rank_metric_per_layout()
         assert_close(got_big, big, 1e-3, &format!("{name} bigram-part"));
         assert_close(got_tri, tri, 1e-3, &format!("{name} trigram-part"));
         assert_close(
-            rank_metric(&stats),
+            rank_metric(stats),
             total,
             1e-3,
-            &format!("{name} rank metric"),
+            &format!("{name} rank metric (reference recipe)"),
+        );
+        assert_close(
+            analysis.rank_metric(),
+            total,
+            1e-3,
+            &format!("{name} rank metric (analysis module)"),
         );
     }
 
     // Relative order is part of the contract too (descending rank).
-    let metric = |n: &str| rank_metric(&pipeline(&layout_file(n), &lang).1);
+    let metric = |n: &str| Analysis::new(&layout_file(n), &lang, false).rank_metric();
     let (qw, al, tl) = (metric("qwerty"), metric("aptv3"), metric("3l"));
     assert!(qw > tl, "qwerty ({qw}) should outrank 3l ({tl})");
     assert!(tl > al, "3l ({tl}) should outrank aptv3 ({al})");
@@ -215,8 +223,8 @@ fn pipeline_is_deterministic()
     let lang = load_english();
     let qwerty = Layout::from(QWERTY);
 
-    let a = rank_metric(&pipeline(&qwerty, &lang).1);
-    let b = rank_metric(&pipeline(&qwerty, &lang).1);
+    let a = Analysis::new(&qwerty, &lang, false).rank_metric();
+    let b = Analysis::new(&qwerty, &lang, false).rank_metric();
     assert_close(a, b, 1e-6, "rank metric determinism");
 }
 

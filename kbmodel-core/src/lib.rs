@@ -5,6 +5,7 @@ extern crate core;
 pub use rayon;
 pub use serde;
 
+pub mod analysis;
 pub mod config;
 pub mod data_dir;
 pub mod hand;

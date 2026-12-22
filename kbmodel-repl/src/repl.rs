@@ -6,24 +6,13 @@ use crate::flags::{
     Sfbs,
     Sfts,
 };
-use futures::executor::block_on;
 use itertools::Itertools;
+use kbmodel_core::analysis::Analysis;
 use kbmodel_core::config::config::Config;
 use kbmodel_core::data_dir::DataFetch;
 use kbmodel_core::language_data::LanguageData;
 use kbmodel_core::layout::layout::Layout;
-use kbmodel_core::stats::data_set::DataSet::{
-    BIGRAM,
-    DISJOINT,
-    S1,
-    S2,
-    S3,
-    TRIGRAM,
-};
 use kbmodel_core::stats::predicates::Predicates;
-use kbmodel_core::stats::stat_matrices::StatMatrices;
-use kbmodel_core::stats::stat_type::StatTypes;
-
 use kbmodel_core::stats::statistics::Statistics;
 use std::collections::HashMap;
 use std::fs::File;
@@ -189,18 +178,11 @@ impl Repl
 
     fn analyze_preformat(&self, layout: &Layout) -> (Statistics, HeatMap)
     {
-        use futures::executor::block_on;
+        let analysis = Analysis::new(layout, &self.language_data, false);
 
-        let mut t = StatMatrices::default();
-        block_on(t.compute(layout, &self.language_data));
-
-        let mut alt = Statistics::new();
-        block_on(alt.compute(&layout.matrix, &t, &false));
-
-        // let stats = LayoutStats::new(&self.language_data, &layout);
         let heatmap = HeatMap::new(&self.language_data.characters, &layout.matrix);
 
-        (alt, heatmap)
+        (analysis.stats, heatmap)
     }
 
     fn analyze(&mut self, o: Analyze)
@@ -239,18 +221,9 @@ impl Repl
             .iter()
             .par_bridge()
             .map(|(name, layout)| {
-                let mut matrices = StatMatrices::default();
-                block_on(matrices.compute(layout, &self.language_data));
+                let analysis = Analysis::new(layout, &self.language_data, false);
 
-                let mut stats = Statistics::default();
-                block_on(stats.compute(&layout.matrix, &matrices, &false));
-
-                let mut metric =
-                    stats.score(&[BIGRAM, DISJOINT, S1, S2, S3], &StatTypes::bigrams());
-
-                metric += stats.score(&[TRIGRAM], &StatTypes::trigrams());
-
-                (name, metric)
+                (name, analysis.rank_metric())
             })
             .collect::<Vec<_>>();
 
