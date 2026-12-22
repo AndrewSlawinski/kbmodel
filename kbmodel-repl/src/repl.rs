@@ -41,7 +41,10 @@ impl Repl
         })
     }
 
-    pub fn readline() -> io::Result<String>
+    /// Read one line from stdin. `None` means EOF — the input side
+    /// closed (Ctrl-D, or a piped stream that ended) — and the caller
+    /// should stop instead of reading the same closed stream forever.
+    pub fn readline() -> io::Result<Option<String>>
     {
         use std::io::Write;
 
@@ -50,16 +53,26 @@ impl Repl
         write!(io::stdout(), "> ")?;
 
         io::stdout().flush()?;
-        io::stdin().read_line(&mut buf)?;
 
-        Ok(buf)
+        let read = io::stdin().read_line(&mut buf)?;
+
+        if read == 0
+        {
+            return Ok(None);
+        }
+
+        Ok(Some(buf))
     }
 
     pub fn run(&mut self) -> io::Result<()>
     {
         loop
         {
-            let line = Repl::readline()?;
+            let Some(line) = Repl::readline()?
+            else
+            {
+                return Ok(());
+            };
             let line = line.trim();
 
             if line.is_empty()
