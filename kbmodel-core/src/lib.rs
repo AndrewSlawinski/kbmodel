@@ -13,5 +13,3 @@ pub mod layout;
 pub mod layout_generator_lazy;
 pub mod stats;
 pub mod utility;
-pub mod weights_matrices;
-pub mod counting;

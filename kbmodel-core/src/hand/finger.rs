@@ -12,10 +12,9 @@ use crate::{
     hand::hand::Hand,
     hand::hand::Hand::*,
 };
-use num_derive::FromPrimitive;
 
 #[repr(u8)]
-#[derive(FromPrimitive, Copy, Clone, Debug)]
+#[derive(Copy, Clone, Debug)]
 pub enum Finger
 {
     LP = 0,
@@ -142,8 +141,6 @@ impl std::fmt::Display for Finger
             | RM => "right middle",
             | RR => "right ring",
             | RP => "right pinky",
-            | LT => "left thumb",
-            | RT => "right thumb",
         };
 
         write!(f, "{to_write}")

@@ -1,12 +1,9 @@
-use itertools::Itertools;
-
 use crate::layout::layout::Layout;
 use std::collections::HashMap;
 use std::fs::{
     File,
     ReadDir,
 };
-use std::io::Read;
 use std::path::PathBuf;
 
 const ROOT: &str = "static";
@@ -91,67 +88,5 @@ impl DataFetch
         );
 
         File::open(file_path).unwrap()
-    }
-
-    pub fn chars_in_languages_default() -> HashMap<String, [char; 30]>
-    {
-        let mut f = File::open("languages_default.cfg")
-            .expect("No 'languages_default.cfg' file found in the root folder.");
-
-        let mut file_contents = String::new();
-        f.read_to_string(&mut file_contents).unwrap();
-
-        Self::parse_lines(&mut file_contents)
-    }
-
-    fn parse_lines(file_contents: &mut str) -> HashMap<String, [char; 30]>
-    {
-        let mut parsed = HashMap::new();
-
-        for line in file_contents.lines()
-        {
-            let c = line.chars().next().unwrap();
-
-            if c.is_whitespace() || c == '#'
-            {
-                continue;
-            }
-
-            Self::insert_from_line(&mut parsed, line);
-        }
-
-        parsed
-    }
-
-    fn insert_from_line(hash_map: &mut HashMap<String, [char; 30]>, line: &str)
-    {
-        let split = line.split(':').collect_vec();
-
-        if split.len() != 2
-        {
-            panic!("Either the characters or language are missing");
-        }
-
-        let languages = split[0]
-            .split(',')
-            .map(|s| s.trim().to_owned())
-            .collect_vec();
-
-        if languages.is_empty()
-        {
-            panic!("No specified language");
-        }
-
-        let chars: [char; 30] = split[1].trim().chars().collect_vec().try_into().unwrap();
-
-        if chars.len() != 30
-        {
-            panic!("{} characters in {languages:?}, 30 required.", chars.len());
-        }
-
-        for language in languages
-        {
-            hash_map.entry(language).or_insert(chars);
-        }
     }
 }

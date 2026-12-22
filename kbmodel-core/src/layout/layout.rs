@@ -2,10 +2,7 @@ use core::fmt::{
     Display,
     Formatter,
 };
-use std::collections::HashMap;
 use std::ops::Index;
-
-pub type CharToFinger = HashMap<u8, usize>;
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Layout
@@ -13,13 +10,6 @@ pub struct Layout
     pub matrix: [char; 30],
 }
 
-impl Layout
-{
-    pub fn get_character_indexed() -> char
-    {
-        return ' ';
-    }
-}
 impl Index<usize> for Layout
 {
     type Output = char;

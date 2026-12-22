@@ -178,7 +178,6 @@ impl Statistics
     pub fn score(&self, data_sets: &[DataSet], stat_types: &[StatTypes]) -> f32
     {
         let mut score = 0.;
-        let mut total_score = 0.;
 
         for data_set in data_sets
         {

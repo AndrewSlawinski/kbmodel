@@ -12,7 +12,6 @@ use kbmodel_core::config::config::Config;
 use kbmodel_core::data_dir::DataFetch;
 use kbmodel_core::language_data::LanguageData;
 use kbmodel_core::layout::layout::Layout;
-use kbmodel_core::layout_generator_lazy::LayoutGeneratorLazy;
 use kbmodel_core::stats::data_set::DataSet::{
     BIGRAM,
     DISJOINT,
@@ -26,12 +25,10 @@ use kbmodel_core::stats::stat_matrices::StatMatrices;
 use kbmodel_core::stats::stat_type::StatTypes;
 
 use kbmodel_core::stats::statistics::Statistics;
-use kbmodel_core::weights_matrices::WeightsMatrices;
 use std::collections::HashMap;
 use std::fs::File;
 use std::io;
 use std::io::Write;
-use std::ops::Add;
 
 #[allow(dead_code)]
 pub struct Repl
@@ -53,9 +50,6 @@ impl Default for Repl
         let fetch = DataFetch::layout_files_in_language(config.info.language.as_str());
         let layouts = DataFetch::load_layouts(fetch);
 
-        // TODO: Evidently the predicates and weighting system needs to be redone...
-        let _weights_matrices = WeightsMatrices::new();
-
         Self {
             layouts,
             config,
@@ -66,70 +60,6 @@ impl Default for Repl
 
 impl Repl
 {
-    pub fn generate_layouts(language_data: &LanguageData)
-    {
-        let characters = [
-            'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q',
-            'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '.', ',', '/', ';',
-        ];
-
-        let gg = LayoutGeneratorLazy::combinations_score_total(
-            &characters,
-            &language_data.bigrams,
-            &language_data.trigrams,
-        );
-
-        let mut n = [[0 as char; 3]; 4060];
-
-        for (i, g) in gg.iter().enumerate()
-        {
-            n[i] = g.0;
-        }
-
-        let ll = LayoutGeneratorLazy::iterate_layouts(&n);
-
-        let mut ls = Vec::new();
-
-        for (j, l) in ll.iter().enumerate()
-        {
-            let mut string = String::new();
-
-            for i in l.iter().take(10)
-            {
-                string = string.add(format!("{i} ").as_str());
-            }
-
-            string = string[.. string.len() - 1].to_string();
-            string = string.add("\n");
-
-            for i in l.iter().take(20).skip(10)
-            {
-                string = string.add(format!("{i} ").as_str());
-            }
-
-            string = string[.. string.len() - 1].to_string();
-            string = string.add("\n");
-
-            for i in l.iter().take(30).skip(20)
-            {
-                string = string.add(format!("{i} ").as_str());
-            }
-
-            string = string[.. string.len() - 1].to_string();
-
-            println!("{j}:\n{string}\n");
-
-            ls.push(string);
-        }
-
-        let string = ls.iter().fold(String::new(), |a, b| format!("{a}\n\n{b}"));
-
-        std::fs::write(
-            "/home/simplicity/Programming/keyboard_analysis/kbmodel/static/layouts/generation_test/testing.txt",
-            string,
-        ).expect("IDK");
-    }
-
     pub fn readline() -> io::Result<String>
     {
         use std::io::Write;
@@ -271,18 +201,6 @@ impl Repl
         let heatmap = HeatMap::new(&self.language_data.characters, &layout.matrix);
 
         (alt, heatmap)
-    }
-
-    #[allow(unused)]
-    fn get_matrices(&self, layout: Layout) -> StatMatrices
-    {
-        use futures::executor::block_on;
-
-        let mut t = StatMatrices::default();
-
-        block_on(t.compute(&layout, &self.language_data));
-
-        return t;
     }
 
     fn analyze(&mut self, o: Analyze)
