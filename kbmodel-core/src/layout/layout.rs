@@ -1,3 +1,5 @@
+use crate::hand::finger::Finger;
+use crate::layout::position::Position;
 use core::fmt::{
     Display,
     Formatter,
@@ -8,6 +10,37 @@ use std::ops::Index;
 pub struct Layout
 {
     pub matrix: [char; 30],
+}
+
+impl Layout
+{
+    /// The character at `position`.
+    pub fn char_at(&self, position: Position) -> char
+    {
+        self.matrix[position.index() as usize]
+    }
+
+    /// The position of `c` — the layout's inverse mapping, the lookup a
+    /// remap needs: "which key produces this character?"
+    ///
+    /// `None` when the layout has no such key. A character sitting at
+    /// more than one position (seven english layouts repeat one; a short
+    /// layout pads with spaces) resolves to its first position in
+    /// row-major order.
+    pub fn position_of(&self, c: char) -> Option<Position>
+    {
+        self.matrix
+            .iter()
+            .position(|&matrix_c| matrix_c == c)
+            .map(|index| Position::new(index as u8))
+    }
+
+    /// The finger that covers `position`: columns 0-9 map to left-pinky
+    /// through right-pinky.
+    pub fn finger_at(&self, position: Position) -> Finger
+    {
+        Finger::from(position.column())
+    }
 }
 
 impl Index<usize> for Layout

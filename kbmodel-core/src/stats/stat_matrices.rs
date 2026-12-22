@@ -1,5 +1,6 @@
 use crate::language_data::LanguageData;
 use crate::layout::layout::Layout;
+use crate::layout::position::Position;
 use std::collections::HashMap;
 
 pub struct StatMatrices
@@ -87,11 +88,11 @@ impl StatMatrices
     {
         for (i, c0) in layout.matrix.iter().enumerate()
         {
-            let i_left = i % 10 < 5;
+            let i_left = Position::new(i as u8).column() < 5;
 
             for (j, c1) in layout.matrix.iter().enumerate()
             {
-                let j_left = j % 10 < 5;
+                let j_left = Position::new(j as u8).column() < 5;
 
                 if i_left == j_left
                 {
@@ -100,7 +101,7 @@ impl StatMatrices
 
                 for (k, c2) in layout.matrix.iter().enumerate()
                 {
-                    if i_left != (k % 10 < 5)
+                    if i_left != (Position::new(k as u8).column() < 5)
                     {
                         continue;
                     }

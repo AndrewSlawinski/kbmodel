@@ -1,3 +1,4 @@
+use crate::layout::position::Position;
 use crate::stats::predicates::Predicates;
 use crate::stats::stat_type::StatTypes::*;
 
@@ -48,22 +49,43 @@ impl StatTypes
             | UP => Predicates::is_uproll,
             | DOWN => Predicates::is_downroll,
 
-            | LITTLE => |array| array[0] % 10 == 9 || array[0] % 10 == 0,
-            | RING => |array| array[0] % 10 == 8 || array[0] % 10 == 1,
-            | MIDDLE => |array| array[0] % 10 == 7 || array[0] % 10 == 2,
+            | LITTLE =>
+            {
+                |array| {
+                    let column = Position::new(array[0]).column();
+
+                    column == 9 || column == 0
+                }
+            },
+            | RING =>
+            {
+                |array| {
+                    let column = Position::new(array[0]).column();
+
+                    column == 8 || column == 1
+                }
+            },
+            | MIDDLE =>
+            {
+                |array| {
+                    let column = Position::new(array[0]).column();
+
+                    column == 7 || column == 2
+                }
+            },
             | INDEX =>
             {
                 |array| {
-                    match array[0] % 10
+                    match Position::new(array[0]).column()
                     {
                         | 3 ..= 6 => true,
                         | _ => false,
                     }
                 }
             },
-            | TOP_ROW => |array| array[0] / 10 == 0,
-            | HOME_ROW => |array| array[0] / 10 == 1,
-            | BOTTOM_ROW => |array| array[0] / 10 == 2,
+            | TOP_ROW => |array| Position::new(array[0]).row() == 0,
+            | HOME_ROW => |array| Position::new(array[0]).row() == 1,
+            | BOTTOM_ROW => |array| Position::new(array[0]).row() == 2,
         }
     }
 

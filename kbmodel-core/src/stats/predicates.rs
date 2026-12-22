@@ -1,3 +1,5 @@
+use crate::layout::position::Position;
+
 pub struct Predicates;
 
 impl Predicates
@@ -71,7 +73,7 @@ impl Predicates
 
         while i < ngram.len()
         {
-            if ngram[0] % 10 != ngram[i] % 10
+            if Position::new(ngram[0]).column() != Position::new(ngram[i]).column()
             {
                 return false;
             }
@@ -91,11 +93,11 @@ impl Predicates
             | 1 => false,
             | 2 =>
             {
-                let m_column = ngram[0] % 10;
-                let n_column = ngram[1] % 10;
+                let m_column = Position::new(ngram[0]).column();
+                let n_column = Position::new(ngram[1]).column();
 
-                let m_row = ngram[0] / 10;
-                let n_row = ngram[1] / 10;
+                let m_row = Position::new(ngram[0]).row();
+                let n_row = Position::new(ngram[1]).row();
 
                 let same_hand = (m_column < 5) == (n_column < 5);
 
@@ -129,11 +131,11 @@ impl Predicates
             | 1 => false,
             | 2 =>
             {
-                let m_column = ngram[0] % 10;
-                let n_column = ngram[1] % 10;
+                let m_column = Position::new(ngram[0]).column();
+                let n_column = Position::new(ngram[1]).column();
 
-                let m_row = ngram[0] / 10;
-                let n_row = ngram[1] / 10;
+                let m_row = Position::new(ngram[0]).row();
+                let n_row = Position::new(ngram[1]).row();
 
                 let same_hand = (m_column < 5) == (n_column < 5);
 
@@ -165,11 +167,11 @@ impl Predicates
             | 1 => false,
             | 2 =>
             {
-                let m_column = ngram[0] % 10;
-                let n_column = ngram[1] % 10;
+                let m_column = Position::new(ngram[0]).column();
+                let n_column = Position::new(ngram[1]).column();
 
-                let m_row = ngram[0] / 10;
-                let n_row = ngram[1] / 10;
+                let m_row = Position::new(ngram[0]).row();
+                let n_row = Position::new(ngram[1]).row();
 
                 let same_hand = (m_column < 5) == (n_column < 5);
 
@@ -198,8 +200,8 @@ impl Predicates
         let mut i = 1;
         while i < ngram.len()
         {
-            let n_column = ngram[i] % 10;
-            let m_column = ngram[i - 1] % 10;
+            let n_column = Position::new(ngram[i]).column();
+            let m_column = Position::new(ngram[i - 1]).column();
 
             if m_column <= n_column
             {
@@ -218,8 +220,8 @@ impl Predicates
         let mut i = 1;
         while i < ngram.len()
         {
-            let n_column = ngram[i] % 10;
-            let m_column = ngram[i - 1] % 10;
+            let n_column = Position::new(ngram[i]).column();
+            let m_column = Position::new(ngram[i - 1]).column();
 
             if m_column >= n_column
             {
@@ -246,8 +248,8 @@ impl Predicates
 
                 while i < ngram.len()
                 {
-                    let n_column = ngram[i] % 10;
-                    let m_column = ngram[i - 1] % 10;
+                    let n_column = Position::new(ngram[i]).column();
+                    let m_column = Position::new(ngram[i - 1]).column();
 
                     let same_hand = (m_column < 5) == (n_column < 5);
 
@@ -300,8 +302,8 @@ impl Predicates
             | 1 => false,
             | 2 =>
             {
-                let m_column = ngram[0] % 10;
-                let n_column = ngram[1] % 10;
+                let m_column = Position::new(ngram[0]).column();
+                let n_column = Position::new(ngram[1]).column();
 
                 ngram[0] != ngram[1]
                     && match m_column
@@ -337,8 +339,8 @@ impl Predicates
             | 1 => false,
             | 2 =>
             {
-                let m_column = ngram[0] % 10;
-                let n_column = ngram[1] % 10;
+                let m_column = Position::new(ngram[0]).column();
+                let n_column = Position::new(ngram[1]).column();
 
                 Self::is_row_skip(&[ngram[0], ngram[1]])
                     && ngram[0] != ngram[1]
@@ -373,7 +375,11 @@ impl Predicates
         {
             | 0 => panic!(),
             | 1 => false,
-            | 2 => (1 + ngram[0] / 10 == ngram[1] / 10) && (ngram[0] % 10 == ngram[1] % 10),
+            | 2 =>
+            {
+                (1 + Position::new(ngram[0]).row() == Position::new(ngram[1]).row())
+                    && (Position::new(ngram[0]).column() == Position::new(ngram[1]).column())
+            },
             | 3 .. =>
             {
                 let mut i = 1;
@@ -400,11 +406,11 @@ impl Predicates
             | 1 => false,
             | 2 =>
             {
-                let m_column = ngram[0] % 10;
-                let n_column = ngram[1] % 10;
+                let m_column = Position::new(ngram[0]).column();
+                let n_column = Position::new(ngram[1]).column();
 
-                let m_row = ngram[0] / 10;
-                let n_row = ngram[1] / 10;
+                let m_row = Position::new(ngram[0]).row();
+                let n_row = Position::new(ngram[1]).row();
 
                 let same_hand = (m_column < 5) == (n_column < 5);
 
@@ -483,8 +489,8 @@ impl Predicates
             | 1 => false,
             | 2 =>
             {
-                let m_column = ngram[0] % 10;
-                let n_column = ngram[1] % 10;
+                let m_column = Position::new(ngram[0]).column();
+                let n_column = Position::new(ngram[1]).column();
 
                 let min = Self::min(&m_column, &n_column);
                 let max = Self::max(&m_column, &n_column);
@@ -522,8 +528,8 @@ impl Predicates
             | 1 => false,
             | 2 =>
             {
-                let m_column = ngram[0] % 10;
-                let n_column = ngram[1] % 10;
+                let m_column = Position::new(ngram[0]).column();
+                let n_column = Position::new(ngram[1]).column();
 
                 match m_column
                 {
@@ -562,8 +568,8 @@ impl Predicates
             | 1 => false,
             | 2 =>
             {
-                let m_column = ngram[0] % 10;
-                let n_column = ngram[1] % 10;
+                let m_column = Position::new(ngram[0]).column();
+                let n_column = Position::new(ngram[1]).column();
 
                 match n_column
                 {
@@ -600,7 +606,10 @@ impl Predicates
         {
             | 0 => panic!(),
             | 1 => false,
-            | 2 => (ngram[0] % 10 <= 5) != (ngram[1] % 10 <= 5),
+            | 2 =>
+            {
+                (Position::new(ngram[0]).column() <= 5) != (Position::new(ngram[1]).column() <= 5)
+            },
             | 3 .. =>
             {
                 let mut i = 1;
