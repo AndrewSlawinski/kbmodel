@@ -77,6 +77,12 @@ impl StatMatrices
         }
     }
 
+    /// Disjoint trigram frequencies, derived on purpose: the corpus has
+    /// no dedicated disjoint field because which trigrams are disjoint —
+    /// the middle key crossing the grid's left/right half boundary — is
+    /// layout-dependent geometry, not corpus data. This folds them from
+    /// the trigram data at analysis time. Confirmed intentional by the
+    /// project owner — not a stopgap to replace.
     fn disjoint_map(a: &mut [f32; 900], layout: &Layout, hash_map: &HashMap<String, f32>)
     {
         for (i, c0) in layout.matrix.iter().enumerate()

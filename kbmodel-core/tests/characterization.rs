@@ -9,8 +9,8 @@
 //! "green baseline" commit using `static/language_data/english.json` and the
 //! layouts under `static/layouts/english/`. If a refactor changes any of them,
 //! a test here fails — that is the point. A deliberate behavior change (e.g.
-//! fixing the S3/skip2_map quirk noted below) should update the golden and say
-//! so in the commit message.
+//! giving S3 its own matrix, contra the design noted below) should update the
+//! golden and say so in the commit message.
 
 use kbmodel_core::analysis::Analysis;
 use kbmodel_core::data_dir::DataFetch;
@@ -228,20 +228,22 @@ fn pipeline_is_deterministic()
 }
 
 #[test]
-fn s3_dataset_currently_mirrors_s2()
+fn s3_dataset_scores_against_skip2_map_by_design()
 {
-    // CHARACTERIZATION NOTE: statistics.rs maps S3 onto `skip2_map` (the same
-    // matrix S2 uses), so the S2 and S3 dataset scores are identical today.
-    // This test locks that in. `skip3_map` is computed but currently unused by
-    // Statistics::compute. If the S3 mapping is ever corrected to skip3_map,
-    // this test is expected to fail and should be updated deliberately.
+    // DESIGN NOTE (owner-confirmed): statistics.rs scores S3 against
+    // `skip2_map` — the same matrix S2 uses — on purpose. `skip2_map`
+    // exists to carry derived data the source corpus does not contain,
+    // and S3 deliberately shares S2's matrix; this is not a copy-paste
+    // bug. `skip3_map` is computed and stays available, but switching S3
+    // onto it would be a deliberate behavior change: this test is then
+    // expected to fail and should be updated deliberately.
     let lang = load_english();
     let qwerty = Layout::from(QWERTY);
     let (_matrices, stats) = pipeline(&qwerty, &lang);
 
     let s2 = stats.score(&[S2], &StatTypes::bigrams());
     let s3 = stats.score(&[S3], &StatTypes::bigrams());
-    assert_close(s2, s3, 1e-6, "S2 vs S3 dataset score (skip2_map quirk)");
+    assert_close(s2, s3, 1e-6, "S2 vs S3 dataset score (skip2_map by design)");
 }
 
 #[test]

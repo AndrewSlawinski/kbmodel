@@ -131,6 +131,11 @@ impl Statistics
                     key.get_map_fn(allow_punctuation)(characters, &matrices.bigram_map, value)
                 },
                 | S1 => key.get_map_fn(allow_punctuation)(characters, &matrices.skip1_map, value),
+                // S2 and S3 score against skip2_map on purpose: skip2_map
+                // exists to carry derived data the source corpus does not
+                // contain, and S3 deliberately shares S2's matrix. This is
+                // design, not a copy-paste bug — changing it is a deliberate
+                // behavior change (see the characterization suite).
                 | S2 => key.get_map_fn(allow_punctuation)(characters, &matrices.skip2_map, value),
                 | S3 => key.get_map_fn(allow_punctuation)(characters, &matrices.skip2_map, value),
                 | DISJOINT =>
