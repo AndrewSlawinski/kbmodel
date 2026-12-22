@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Architecture review — kbmodel</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "loose" });
+</script>
+<style>
+  .seam { border-top: 2px dashed #94a3b8; }
+  .deep { background: linear-gradient(135deg, #0f172a, #1e293b); }
+  .hatch { background: repeating-linear-gradient(45deg, #fecaca, #fecaca 6px, #fee2e2 6px, #fee2e2 12px); }
+  .mermaid { display: flex; justify-content: center; }
+</style>
+</head>
+<body class="bg-stone-50 text-slate-900 font-sans">
+<main class="max-w-5xl mx-auto px-6 py-12 space-y-12">
+
+  <!-- ================= HEADER ================= -->
+  <header class="space-y-4">
+    <div>
+      <h1 class="font-serif text-3xl">kbmodel — architecture review</h1>
+      <p class="text-sm text-slate-500 mt-1">2026-12-22 · scope: REPL → desktop GUI + live keyboard remapping · fork of oxeylyzer · HEAD 1870b59</p>
+    </div>
+
+    <div class="flex flex-wrap gap-4 text-xs text-slate-500 items-center">
+      <span class="flex items-center gap-1"><span class="inline-block w-4 h-4 border border-slate-400 rounded-sm bg-white"></span> module</span>
+      <span class="flex items-center gap-1"><span class="inline-block w-6 seam"></span> seam</span>
+      <span class="flex items-center gap-1"><span class="inline-block w-5 h-0.5 bg-red-600"></span> leakage</span>
+      <span class="flex items-center gap-1"><span class="inline-block w-4 h-4 rounded-sm deep"></span> deep module</span>
+    </div>
+
+    <div class="border border-amber-300 bg-amber-50 rounded-lg p-4 text-sm">
+      <div class="font-semibold text-amber-900">Prerequisite — HEAD does not compile</div>
+      <ul class="mt-2 space-y-1.5 text-amber-900/90 list-disc pl-5 text-xs leading-relaxed">
+        <li><span class="font-mono">kbmodel-core/src/layout/layout.rs:35–49</span> — <span class="font-mono">Index&lt;Finger&gt;</span> uses an undeclared lifetime <span class="font-mono">'a</span> (E0261, reproduced standalone); its <span class="font-mono">.collect()</span> then cannot build <span class="font-mono">&amp;[char]</span> from <span class="font-mono">(usize, &amp;char)</span> (E0277). No callers anywhere.</li>
+        <li><span class="font-mono">kbmodel-repl/src/repl.rs:268, 283</span> — <span class="font-mono">compute</span> call sites pass mismatched argument types (E0308): <span class="font-mono">&amp;Layout</span> where <span class="font-mono">&amp;[char]</span> is expected, and <span class="font-mono">&amp;[char; 30]</span> where <span class="font-mono">&amp;Layout</span> is expected.</li>
+        <li><span class="font-mono">kbmodel-core/src/hand/finger.rs:145–146</span> — <span class="font-mono">Display</span> arms for <span class="font-mono">LT</span>/<span class="font-mono">RT</span>, variants the enum does not have (dead arms; warning-level, latent bug).</li>
+        <li><b>Environment, not repo:</b> this machine's cached <span class="font-mono">futures-util 0.3.32</span> source is truncated — <span class="font-mono">try_flatten.rs</span> references <span class="font-mono">TryFlattenProj</span> 17× with no definition in the cache → 871 errors before cargo even reaches the workspace; <span class="font-mono">target/</span> also holds artifacts from rustc 1.89.0-nightly (E0514). Needs <span class="font-mono">cargo clean</span> + a registry-cache refresh. Verified: <span class="font-mono">futures</span> 0.3.30/0.3.31 compile fine on the installed toolchain (1.95.0-nightly).</li>
+      </ul>
+      <div class="mt-2 text-xs text-amber-800">Fix these to get a green baseline before any refactor. Nothing was committed and no source file was changed by this review.</div>
+    </div>
+
+    <p class="text-xs text-slate-400">No <span class="font-mono">GLOSSARY.md</span> or <span class="font-mono">docs/adr/</span> exists yet — cards use the repository's own type names. No ADR conflicts to report.</p>
+  </header>
+
+  <!-- ================= CANDIDATES ================= -->
+  <section id="candidates" class="space-y-10">
+    <h2 class="font-serif text-2xl">Deepening candidates</h2>
+
+    <!-- ============ CANDIDATE 1 ============ -->
+    <article id="c1" class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Strong</span>
+        <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-600">in-process</span>
+      </div>
+      <h3 class="font-serif text-xl">1 · Deepen the analysis path into one deep module in core</h3>
+      <div class="font-mono text-sm text-slate-600">kbmodel-repl/src/repl.rs — analyze_preformat 260–274 · rank 315–351 · sfbs 353–398 · sfts 400–449 · ngram 451–562<br/>kbmodel-core/src/stats/{stat_matrices,statistics,predicates}.rs · kbmodel-core/src/lib.rs</div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">before — orchestration lives in private handlers</div>
+          <div class="rounded-lg border border-slate-200 bg-white p-3 h-80 overflow-hidden">
+            <pre class="mermaid">
+flowchart TD
+    subgraph H["kbmodel-repl — private handlers (return unit, print)"]
+        AN["analyze"]
+        CP["compare"]
+        RK["rank"]
+        SF["sfbs / sfts"]
+        NG["ngram"]
+    end
+    AN --> SM["StatMatrices"]
+    AN --> ST["Statistics"]
+    CP --> SM
+    RK --> SM
+    RK --> ST
+    SF --> PR["Predicates"]
+    NG --> LD["LanguageData"]
+    AN --> OUT["println! + file write"]
+    CP --> OUT
+    RK --> OUT
+    SF --> OUT
+    NG --> OUT
+    classDef leak stroke:#dc2626,stroke-width:2px;
+    class OUT leak
+            </pre>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">after — one deep module, two adapters</div>
+          <div class="h-80 flex flex-col items-center justify-center gap-2">
+            <div class="flex gap-6">
+              <div class="border border-slate-300 rounded px-4 py-2 text-xs uppercase tracking-wider bg-white text-center">REPL adapter<br/><span class="normal-case tracking-normal text-slate-500">parse · call · render</span></div>
+              <div class="border border-slate-300 rounded px-4 py-2 text-xs uppercase tracking-wider bg-white text-center">GUI adapter<br/><span class="normal-case tracking-normal text-slate-500">events · call · render</span></div>
+            </div>
+            <svg width="220" height="34" class="text-slate-400">
+              <defs><marker id="ah1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="currentColor"/></marker></defs>
+              <line x1="50" y1="0" x2="104" y2="28" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah1)"/>
+              <line x1="170" y1="0" x2="116" y2="28" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah1)"/>
+            </svg>
+            <div class="w-full seam"></div>
+            <div class="deep text-white rounded-lg px-6 py-4 w-full max-w-sm text-center">
+              <div class="text-xs uppercase tracking-wider">analysis module · kbmodel-core</div>
+              <div class="mt-2 inline-block bg-white/10 rounded px-3 py-1 text-sm font-mono">analyze(Layout, Data) → Results</div>
+              <div class="mt-3 flex flex-wrap gap-2 justify-center text-xs opacity-40 font-mono">
+                <span>StatMatrices</span><span>·</span><span>Statistics</span><span>·</span><span>Predicates</span><span>·</span><span>score</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-sm space-y-2">
+        <p><span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Problem</span> — the only entry point that analyzes a layout (<span class="font-mono">analyze_preformat</span>) is private to the REPL, every handler returns unit and prints, and the ranking recipe is hardcoded at <span class="font-mono">repl.rs:330–333</span>; a GUI must reimplement ~290 LOC of domain logic just to drive analysis.</p>
+        <p><span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Solution</span> — move the wiring into a small analysis module in kbmodel-core that takes <span class="font-mono">Layout</span> + <span class="font-mono">LanguageData</span> and returns structured data; the REPL — and later the GUI — become thin adapters that parse, call, render.</p>
+      </div>
+      <ul class="text-sm list-disc pl-5 space-y-1 text-slate-700">
+        <li>two adapters make the seam real — REPL now, GUI next</li>
+        <li>leverage: one interface, every caller</li>
+        <li>locality: the ranking recipe lives in one place</li>
+        <li>tests cross the same seam the GUI will use</li>
+        <li>REPL shrinks to parse → call → render</li>
+      </ul>
+    </article>
+
+    <!-- ============ CANDIDATE 2 ============ -->
+    <article id="c2" class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Strong</span>
+        <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-600">ports &amp; adapters</span>
+      </div>
+      <h3 class="font-serif text-xl">2 · Move IO out of the analysis path — inject data at a seam</h3>
+      <div class="font-mono text-sm text-slate-600">kbmodel-core/src/data_dir.rs — ROOT "static" :12 · panic :29, :93 · ReadDir leak :18–39<br/>kbmodel-repl/src/repl.rs — Repl::default 45–65 · load_language 592 · layout_by_name 580<br/>kbmodel-core/src/config/config.rs — Config::new :18–28 (dead; opens ../../../../config.toml)</div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">before — core reaches into the CWD</div>
+          <div class="rounded-lg border border-slate-200 bg-white p-3 h-80 overflow-hidden">
+            <pre class="mermaid">
+flowchart LR
+    AN["analysis (private, in REPL)"] --> DF["DataFetch"]
+    AN --> CF["Config"]
+    DF -->|"CWD-relative static/"| FS[("filesystem")]
+    CF -->|"../../../../config.toml"| FS
+    FS -.->|"panic / unwrap"| AN
+    classDef leak stroke:#dc2626,stroke-width:2px;
+    class FS leak
+            </pre>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">after — data injected at a seam</div>
+          <div class="rounded-lg border border-slate-200 bg-white p-3 h-80 overflow-hidden">
+            <pre class="mermaid">
+flowchart LR
+    FS["filesystem adapter<br/>resolved data dir"] -->|"LanguageData · Layouts"| AN["analysis module (deep)"]
+    MEM["in-memory adapter<br/>test fixtures"] -->|"LanguageData · Layouts"| AN
+    AN -->|"Results"| OUT["caller renders"]
+    classDef deepmod fill:#0f172a,color:#fff,stroke:#0f172a;
+    class AN deepmod
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-sm space-y-2">
+        <p><span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Problem</span> — session state is trapped in <span class="font-mono">Repl</span>, constructed by panicking CWD-relative IO with a hardcoded language; a packaged GUI running from an arbitrary directory breaks on every path, and analysis cannot be tested without the filesystem.</p>
+        <p><span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Solution</span> — a session module in core that takes a resolved data directory and returns <span class="font-mono">Result</span>: load layouts and language data once, own the active layout; collapse DataFetch's three-step <span class="font-mono">ReadDir</span> pipeline into one load call.</p>
+      </div>
+      <ul class="text-sm list-disc pl-5 space-y-1 text-slate-700">
+        <li>locality: IO failures concentrate in one module</li>
+        <li>two adapters justify the seam: real FS + in-memory</li>
+        <li>a packaged GUI survives any CWD</li>
+        <li>remapping finally has state to hold — the active layout</li>
+        <li>panics become results callers handle</li>
+      </ul>
+    </article>
+
+    <!-- ============ CANDIDATE 3 ============ -->
+    <article id="c3" class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">Worth exploring</span>
+        <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-600">in-process</span>
+      </div>
+      <h3 class="font-serif text-xl">3 · Make analysis a real, cancellable job</h3>
+      <div class="font-mono text-sm text-slate-600">kbmodel-core/src/stats/stat_matrices.rs 39–123 · kbmodel-core/src/stats/statistics.rs 114–146<br/>kbmodel-repl/src/repl.rs — block_on at 265, 268, 283, 325, 328 · both Cargo.toml (futures)</div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">before — fake async freezes the caller</div>
+          <div class="rounded-lg border border-slate-200 bg-white p-3 h-80 overflow-hidden">
+            <pre class="mermaid">
+sequenceDiagram
+    participant UI as GUI event loop
+    participant Core as core (fake async)
+    UI->>Core: block_on(compute)
+    Note over UI,Core: sequential loops, zero awaits<br/>UI frozen for the whole run
+    Core-->>UI: result only<br/>no progress, no cancel
+            </pre>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">after — a job the UI can drive</div>
+          <div class="rounded-lg border border-slate-200 bg-white p-3 h-80 overflow-hidden">
+            <pre class="mermaid">
+sequenceDiagram
+    participant UI as GUI event loop
+    participant Job as analysis job
+    UI->>Job: spawn(analysis)
+    Job-->>UI: progress events
+    opt user cancels
+        UI->>Job: cancel
+    end
+    Job-->>UI: result (or cancelled)
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-sm space-y-2">
+        <p><span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Problem</span> — every <span class="font-mono">async fn</span> in the pipeline has zero await points; <span class="font-mono">join!</span>/<span class="font-mono">block_on</span> impose executor ceremony on every caller for no concurrency, so a GUI running rank over 258 layouts — or generation, if it returns — freezes its event loop.</p>
+        <p><span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Solution</span> — replace the fake async with an explicit job interface the GUI can spawn, watch progress on, and cancel; the parallelism that pays (rayon over map builders, over layouts) moves inside the implementation, where it belongs.</p>
+      </div>
+      <ul class="text-sm list-disc pl-5 space-y-1 text-slate-700">
+        <li>event loop stays responsive</li>
+        <li>long runs become cancellable</li>
+        <li>progress reaches the UI</li>
+        <li>parallelism stays inside the implementation</li>
+        <li>futures dep disappears — with it, today's build breakage</li>
+      </ul>
+    </article>
+
+    <!-- ============ CANDIDATE 4 ============ -->
+    <article id="c4" class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">Worth exploring</span>
+        <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-600">ports &amp; adapters</span>
+      </div>
+      <h3 class="font-serif text-xl">4 · Give Layout the inverse mapping remapping needs</h3>
+      <div class="font-mono text-sm text-slate-600">kbmodel-core/src/layout/layout.rs — Layout = position→char only · CharToFinger unused alias :9 · get_character_indexed stub :19<br/>kbmodel-core/src/stats/predicates.rs + stat_type.rs — inline %10 / /10 row-column arithmetic<br/>no OS integration anywhere (grep-verified)</div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">before — one-way, nothing to stand on</div>
+          <div class="h-80 flex flex-col justify-center gap-3">
+            <div class="border-2 border-slate-400 rounded p-3 bg-white">
+              <div class="text-xs uppercase tracking-wider">Layout — shallow for remap</div>
+              <div class="mt-1 font-mono text-sm">matrix: [char; 30] — position → char only</div>
+            </div>
+            <div class="text-center text-slate-500 text-sm">↓ position → char &nbsp;·&nbsp; ↑ char → position <span class="text-red-600 font-semibold">absent</span></div>
+            <div class="border-2 border-dashed border-red-300 rounded p-3 text-red-700 text-sm bg-red-50">
+              physical keys / OS keyboard — <b>no module exists</b><br/>
+              <span class="text-xs">row/col arithmetic inlined as %10, /10 across predicates.rs · stat_type.rs</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">after — deepened Layout + a seam for the OS</div>
+          <div class="h-80 flex flex-col justify-center gap-3">
+            <div class="deep text-white rounded-lg p-4 text-center">
+              <div class="text-xs uppercase tracking-wider">Layout — deepened</div>
+              <div class="mt-2 inline-block bg-white/10 rounded px-3 py-1 text-sm font-mono">position ↔ char · Position · fingers</div>
+              <div class="mt-3 text-xs opacity-40 font-mono flex flex-wrap gap-2 justify-center">
+                <span>inverse map</span><span>·</span><span>Position type</span><span>·</span><span>row/col absorbed</span>
+              </div>
+            </div>
+            <div class="w-full seam"></div>
+            <div class="border-2 border-dashed border-slate-400 rounded p-3 text-sm text-slate-600 bg-white text-center">
+              OS remap adapter<br/><span class="text-xs uppercase tracking-wider">backend TBD — behind the seam</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-sm space-y-2">
+        <p><span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Problem</span> — live remapping needs the inverse mapping (char→position, position→physical key) and neither exists; only 30 abstract positions are modeled — no space, no modifiers, no layers.</p>
+        <p><span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Solution</span> <span class="text-slate-400">(direction only)</span> — deepen Layout with the inverse mapping and a Position type that absorbs the row/column arithmetic; the OS keyboard then sits behind a remap seam whose adapter comes later, once the backend is chosen.</p>
+      </div>
+      <ul class="text-sm list-disc pl-5 space-y-1 text-slate-700">
+        <li>[char; 30] is already the right artifact</li>
+        <li>Position absorbs magic numbers — testable</li>
+        <li>OS API stays behind a seam</li>
+        <li>Finger/Hand types get a live consumer</li>
+      </ul>
+    </article>
+
+    <!-- ============ CANDIDATE 5 ============ -->
+    <article id="c5" class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">Worth exploring</span>
+        <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-600">in-process · deletion test</span>
+      </div>
+      <h3 class="font-serif text-xl">5 · Prune the dead third</h3>
+      <div class="font-mono text-sm text-slate-600">utility/ngram.rs 222 · layout_generator_lazy.rs 321* · weights_matrices.rs 116 · stat_type.rs:32–136 test_get_predicates 105 · data_dir.rs chars_in_languages_default chain 61 · repl.rs generate_layouts 63 · keyboard_type.rs get_effort_map 41 · config.rs Config::new + info.rs Info::new ≈25 · counting.rs 21 · layout.rs Index&lt;Finger&gt; 15 + get_character_indexed/CharToFinger ≈6 · repl.rs get_matrices 11 — ≈1,130 / 3,573 LOC (32%)</div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">before — 32% unreachable</div>
+          <div class="h-80 flex flex-col justify-center gap-4">
+            <div class="text-xs uppercase tracking-wider text-slate-500">3,573 LOC</div>
+            <div class="flex h-14 rounded overflow-hidden border border-slate-300">
+              <div class="bg-stone-300 flex items-center justify-center text-xs" style="width:68%">reachable ~2,443</div>
+              <div class="hatch flex items-center justify-center text-xs text-red-800" style="width:32%">dead ~1,130</div>
+            </div>
+            <div class="grid grid-cols-1 gap-1 text-xs font-mono text-slate-600">
+              <span>utility/ngram.rs — 222 (lost to predicates.rs)</span>
+              <span>layout_generator_lazy.rs — 321 *</span>
+              <span>weights_matrices.rs — 116 (built, then dropped)</span>
+              <span>test_get_predicates — 105 (empty vecs)</span>
+              <span>+ get_effort_map, chars_in_languages_default, counting, get_matrices …</span>
+            </div>
+            <div class="text-xs text-slate-500">* half-finished: fills 21 of 30 positions — owner decision: finish when generation returns, or delete now</div>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">after — an honest build surface</div>
+          <div class="h-80 flex flex-col justify-center gap-4">
+            <div class="text-xs uppercase tracking-wider text-slate-500">~2,443 LOC</div>
+            <div class="flex h-14 rounded overflow-hidden border border-slate-300" style="width:68%">
+              <div class="bg-emerald-200 flex items-center justify-center text-xs w-full">reachable surface</div>
+            </div>
+            <ul class="text-xs text-slate-600 list-disc pl-4 space-y-1">
+              <li>deletion test: complexity vanishes, doesn't move</li>
+              <li>two compile errors die with the dead code</li>
+              <li>the GUI's map of the codebase gets honest</li>
+              <li>dead data follows: config.toml, languages_default.cfg, corpus_configs/ are never read</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-sm space-y-2">
+        <p><span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Problem</span> — ~32% of the code is unreachable from any command, the deletion test passes on every item (deleting it concentrates nothing), and two of the compile errors live inside this dead surface.</p>
+        <p><span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Solution</span> — delete the dead modules and the broken no-caller impls; keep only what a command reaches. The one real decision is <span class="font-mono">LayoutGeneratorLazy</span>: generation is half-wired and half-finished — finish it when it returns, or delete it; don't keep it "for reference".</p>
+      </div>
+      <ul class="text-sm list-disc pl-5 space-y-1 text-slate-700">
+        <li>build goes green — two errors gone</li>
+        <li>surface shrinks ~32%</li>
+        <li>zero risk: grep-verified no callers</li>
+        <li>stale README/config stop misleading the GUI build</li>
+      </ul>
+    </article>
+  </section>
+
+  <!-- ================= TOP RECOMMENDATION ================= -->
+  <section id="top-recommendation">
+    <div class="border-2 border-emerald-600 rounded-xl p-8 bg-white">
+      <div class="text-xs uppercase tracking-wider text-emerald-700 font-semibold">Top recommendation</div>
+      <h2 class="font-serif text-2xl mt-1"><a href="#c1" class="hover:underline">1 · Deepen the analysis path into one deep module</a></h2>
+      <p class="mt-2 text-sm text-slate-700">Every screen of the GUI — analyze, compare, rank, and eventually remap — crosses the same seam: hand core a layout, get data back. Build that deep module first; the data seam (2) and the job seam (3) land cheaper once it exists, and pruning the dead third (5) plus the compile fixes are the first hygiene move.</p>
+    </div>
+  </section>
+
+  <footer class="text-xs text-slate-400 pb-8">Generated by /improve-codebase-architecture · no files in the repository were modified or committed.</footer>
+</main>
+</body>
+</html>
