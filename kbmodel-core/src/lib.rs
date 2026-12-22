@@ -12,5 +12,6 @@ pub mod hand;
 pub mod language_data;
 pub mod layout;
 pub mod layout_generator_lazy;
+pub mod session;
 pub mod stats;
 pub mod utility;

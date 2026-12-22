@@ -9,46 +9,38 @@ use crate::flags::{
 use itertools::Itertools;
 use kbmodel_core::analysis::Analysis;
 use kbmodel_core::config::config::Config;
-use kbmodel_core::data_dir::DataFetch;
-use kbmodel_core::language_data::LanguageData;
 use kbmodel_core::layout::layout::Layout;
+use kbmodel_core::session::{
+    Session,
+    SessionError,
+};
 use kbmodel_core::stats::predicates::Predicates;
 use kbmodel_core::stats::statistics::Statistics;
 use std::collections::HashMap;
 use std::fs::File;
 use std::io;
 use std::io::Write;
+use std::path::Path;
 
-#[allow(dead_code)]
 pub struct Repl
 {
-    config: Config,
-    language_data: LanguageData,
-
-    layouts: HashMap<String, Layout>,
-}
-
-impl Default for Repl
-{
-    fn default() -> Self
-    {
-        let config = Config::default();
-
-        let language_data = Self::load_language("english");
-
-        let fetch = DataFetch::layout_files_in_language(config.info.language.as_str());
-        let layouts = DataFetch::load_layouts(fetch);
-
-        Self {
-            layouts,
-            config,
-            language_data,
-        }
-    }
+    session: Session,
 }
 
 impl Repl
 {
+    /// Build the REPL over a session loaded from a resolved data
+    /// directory. IO failures surface as [`SessionError`] instead of
+    /// panicking — the caller decides how to report them.
+    pub fn new(data_dir: &Path) -> Result<Self, SessionError>
+    {
+        let language = Config::default().info.language;
+
+        Ok(Self {
+            session: Session::load(data_dir, language.as_str())?,
+        })
+    }
+
     pub fn readline() -> io::Result<String>
     {
         use std::io::Write;
@@ -178,9 +170,9 @@ impl Repl
 
     fn analyze_preformat(&self, layout: &Layout) -> (Statistics, HeatMap)
     {
-        let analysis = Analysis::new(layout, &self.language_data, false);
+        let analysis = Analysis::new(layout, &self.session.language_data, false);
 
-        let heatmap = HeatMap::new(&self.language_data.characters, &layout.matrix);
+        let heatmap = HeatMap::new(&self.session.language_data.characters, &layout.matrix);
 
         (analysis.stats, heatmap)
     }
@@ -217,11 +209,12 @@ impl Repl
         use rayon::iter::*;
 
         let mut v = self
+            .session
             .layouts
             .iter()
             .par_bridge()
             .map(|(name, layout)| {
-                let analysis = Analysis::new(layout, &self.language_data, false);
+                let analysis = Analysis::new(layout, &self.session.language_data, false);
 
                 (name, analysis.rank_metric())
             })
@@ -270,7 +263,12 @@ impl Repl
                             }
 
                             let bigram = format!("{c0}{c1}");
-                            let freq = self.language_data.bigrams.get(&bigram).unwrap_or(&0.);
+                            let freq = self
+                                .session
+                                .language_data
+                                .bigrams
+                                .get(&bigram)
+                                .unwrap_or(&0.);
 
                             v.push((bigram, freq));
                         }
@@ -320,7 +318,12 @@ impl Repl
                                 }
 
                                 let trigram = format!("{c0}{c1}{c2}");
-                                let freq = self.language_data.trigrams.get(&trigram).unwrap_or(&0.);
+                                let freq = self
+                                    .session
+                                    .language_data
+                                    .trigrams
+                                    .get(&trigram)
+                                    .unwrap_or(&0.);
 
                                 v.push((trigram, freq));
                             }
@@ -349,6 +352,7 @@ impl Repl
             {
                 let c = ngram.chars().next().unwrap();
                 let p = self
+                    .session
                     .language_data
                     .characters
                     .get(&format!("{c}"))
@@ -360,11 +364,35 @@ impl Repl
             | 2 =>
             {
                 let chars = ngram.chars().collect_vec();
-                let p0 = self.language_data.bigrams.get(&ngram).unwrap_or(&0.0) * 100.;
+                let p0 = self
+                    .session
+                    .language_data
+                    .bigrams
+                    .get(&ngram)
+                    .unwrap_or(&0.0)
+                    * 100.;
 
-                let s01 = self.language_data.skipgrams.get(&ngram).unwrap_or(&0.0) * 100.;
-                let s02 = self.language_data.skipgrams2.get(&ngram).unwrap_or(&0.0) * 100.;
-                let s03 = self.language_data.skipgrams3.get(&ngram).unwrap_or(&0.0) * 100.;
+                let s01 = self
+                    .session
+                    .language_data
+                    .skipgrams
+                    .get(&ngram)
+                    .unwrap_or(&0.0)
+                    * 100.;
+                let s02 = self
+                    .session
+                    .language_data
+                    .skipgrams2
+                    .get(&ngram)
+                    .unwrap_or(&0.0)
+                    * 100.;
+                let s03 = self
+                    .session
+                    .language_data
+                    .skipgrams3
+                    .get(&ngram)
+                    .unwrap_or(&0.0)
+                    * 100.;
 
                 let mut d0 = 0.;
 
@@ -383,19 +411,38 @@ impl Repl
                 else
                 {
                     let b1: String = ngram.chars().rev().collect();
-                    let p1 = self.language_data.bigrams.get(&b1).unwrap_or(&0.0) * 100.;
+                    let p1 = self.session.language_data.bigrams.get(&b1).unwrap_or(&0.0) * 100.;
 
-                    let s11 = self.language_data.skipgrams.get(&b1).unwrap_or(&0.0) * 100.;
-                    let s12 = self.language_data.skipgrams2.get(&b1).unwrap_or(&0.0) * 100.;
-                    let s13 = self.language_data.skipgrams3.get(&b1).unwrap_or(&0.0) * 100.;
+                    let s11 = self
+                        .session
+                        .language_data
+                        .skipgrams
+                        .get(&b1)
+                        .unwrap_or(&0.0)
+                        * 100.;
+                    let s12 = self
+                        .session
+                        .language_data
+                        .skipgrams2
+                        .get(&b1)
+                        .unwrap_or(&0.0)
+                        * 100.;
+                    let s13 = self
+                        .session
+                        .language_data
+                        .skipgrams3
+                        .get(&b1)
+                        .unwrap_or(&0.0)
+                        * 100.;
 
                     let mut d1 = 0.;
 
                     self.idk(&chars, &mut d1);
 
-                    /*for c in self.language_data.characters.keys()
+                    /*for c in self.session.language_data.characters.keys()
                     {
                         d1 += self
+                            .session
                             .language_data
                             .trigrams
                             .get(&format!("{}{}{}", chars[1], c, chars[0]))
@@ -454,9 +501,10 @@ impl Repl
 
     pub fn idk(&mut self, chars: &[char], d: &mut f32)
     {
-        for c in self.language_data.characters.keys()
+        for c in self.session.language_data.characters.keys()
         {
             *d += self
+                .session
                 .language_data
                 .trigrams
                 .get(&format!("{}{}{}", chars[0], c, chars[1]))
@@ -470,27 +518,16 @@ impl Repl
 {
     fn layout_by_name(&self, name: &str) -> Option<Layout>
     {
-        let l = self.layouts.get(name);
-
-        if l.is_none()
+        match self.session.layout(name)
         {
-            println!("Layout \"{name}\" does not exist.")
+            | Some(layout) => Some(layout.clone()),
+            | None =>
+            {
+                println!("Layout \"{name}\" does not exist.");
+
+                None
+            },
         }
-
-        self.layouts.get(name).cloned()
-    }
-
-    fn load_language(language: &str) -> LanguageData
-    {
-        use std::io::Read;
-        let mut file = DataFetch::language_data_file(language);
-        let mut contents = String::new();
-
-        file.read_to_string(&mut contents).unwrap();
-
-        let language_data = serde_json::from_str(contents.as_str()).unwrap();
-
-        language_data
     }
 }
 
