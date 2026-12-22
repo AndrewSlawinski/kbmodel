@@ -12,7 +12,9 @@
 //! [`Session::in_memory`] — tests and embedders skip the filesystem
 //! entirely.
 
+use crate::analysis::Analysis;
 use crate::data_dir::DataFetch;
+use crate::job::Job;
 use crate::language_data::LanguageData;
 use crate::layout::layout::Layout;
 use std::collections::HashMap;
@@ -23,6 +25,11 @@ use std::fs::{
 use std::path::{
     Path,
     PathBuf,
+};
+use std::sync::atomic::{
+    AtomicBool,
+    AtomicUsize,
+    Ordering,
 };
 
 /// Everything the analysis path needs from storage, loaded once.
@@ -219,4 +226,84 @@ impl Session
             .as_deref()
             .and_then(|name| self.layouts.get(name))
     }
+
+    /// Rank every loaded layout by the analysis module's rank metric.
+    ///
+    /// The parallelism lives here, inside core — adapters never touch
+    /// a thread pool. Results are ordered by layout name so ties
+    /// cannot depend on HashMap iteration order; callers sort by
+    /// metric.
+    pub fn rank_all(&self) -> Vec<(String, f32)>
+    {
+        rank_layouts(
+            &self.layouts,
+            &self.language_data,
+            &|_done, _total| {},
+            &AtomicBool::new(false),
+        )
+        .expect("a rank_all that never cancels always yields a result")
+    }
+
+    /// The same ranking as a [`Job`]: a worker thread the front-end
+    /// can watch progress on and cancel — the seam a GUI event loop
+    /// drives instead of blocking.
+    ///
+    /// The session's data is cloned into the worker, so the job is
+    /// independent of the session's lifetime.
+    pub fn rank_job(&self) -> Job<Vec<(String, f32)>>
+    {
+        let layouts = self.layouts.clone();
+        let language_data = self.language_data.clone();
+
+        Job::spawn(move |report, cancel| rank_layouts(&layouts, &language_data, report, cancel))
+    }
+}
+
+/// The ranking computation behind [`Session::rank_all`] and
+/// [`Session::rank_job`] — one implementation, two adapters.
+///
+/// Parallel over layouts (rayon, inside core). Cancellation is
+/// checked per item: work already in flight finishes (bounded by the
+/// pool size), the rest is skipped, and the run reports `None`
+/// (cancelled). Progress is reported per finished item.
+fn rank_layouts(
+    layouts: &HashMap<String, Layout>,
+    language_data: &LanguageData,
+    report: &(dyn Fn(usize, usize) + Sync),
+    cancel: &AtomicBool,
+) -> Option<Vec<(String, f32)>>
+{
+    use rayon::prelude::*;
+
+    // Name order first, so ties cannot depend on HashMap iteration.
+    let mut items: Vec<(&String, &Layout)> = layouts.iter().collect();
+    items.sort_unstable_by_key(|(name, _)| name.as_str());
+
+    let total = items.len();
+    let done = AtomicUsize::new(0);
+
+    let ranked: Vec<Option<(String, f32)>> = items
+        .par_iter()
+        .map(|&(name, layout)| {
+            if cancel.load(Ordering::Relaxed)
+            {
+                return None;
+            }
+
+            let analysis = Analysis::new(layout, language_data, false);
+            let metric = analysis.rank_metric();
+
+            let n = done.fetch_add(1, Ordering::Relaxed) + 1;
+            report(n, total);
+
+            Some((name.clone(), metric))
+        })
+        .collect();
+
+    if cancel.load(Ordering::Relaxed)
+    {
+        return None;
+    }
+
+    Some(ranked.into_iter().flatten().collect())
 }

@@ -111,7 +111,7 @@ impl Statistics
         Self { map }
     }
 
-    pub async fn compute(
+    pub fn compute(
         &mut self,
         characters: &[char],
         matrices: &StatMatrices,

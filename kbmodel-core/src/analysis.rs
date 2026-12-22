@@ -7,9 +7,10 @@
 //! the ranking recipe) in one place means a caller never reimplements domain
 //! logic, and the ranking recipe lives in exactly one spot.
 //!
-//! The interface is synchronous. The pipeline currently uses a fake-async
-//! executor internally; replacing that with a real, cancellable job is a
-//! separate concern that does not change this interface.
+//! The interface is synchronous end to end: no executor ceremony, no
+//! hidden blocking — the pipeline is plain code a caller can time,
+//! test, and drive from any thread. Long runs are the job seam's
+//! business; this module stays the simple, deep one.
 
 use crate::language_data::LanguageData;
 use crate::layout::layout::Layout;
@@ -24,7 +25,6 @@ use crate::stats::data_set::DataSet::{
 use crate::stats::stat_matrices::StatMatrices;
 use crate::stats::stat_type::StatTypes;
 use crate::stats::statistics::Statistics;
-use futures::executor::block_on;
 
 /// The structured result of analyzing one layout against one language corpus.
 ///
@@ -45,10 +45,10 @@ impl Analysis
     pub fn new(layout: &Layout, lang: &LanguageData, allow_punctuation: bool) -> Self
     {
         let mut matrices = StatMatrices::default();
-        block_on(matrices.compute(layout, lang));
+        matrices.compute(layout, lang);
 
         let mut stats = Statistics::new();
-        block_on(stats.compute(&layout.matrix, &matrices, &allow_punctuation));
+        stats.compute(&layout.matrix, &matrices, &allow_punctuation);
 
         Self { matrices, stats }
     }

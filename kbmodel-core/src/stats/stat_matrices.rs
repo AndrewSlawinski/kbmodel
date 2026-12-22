@@ -1,6 +1,5 @@
 use crate::language_data::LanguageData;
 use crate::layout::layout::Layout;
-use futures::join;
 use std::collections::HashMap;
 
 pub struct StatMatrices
@@ -36,20 +35,25 @@ impl Default for StatMatrices
 
 impl StatMatrices
 {
-    pub async fn compute(&mut self, layout: &Layout, language_data: &LanguageData)
+    pub fn compute(&mut self, layout: &Layout, language_data: &LanguageData)
     {
-        join!(
-            Self::char_map(&mut self.char_map, layout, &language_data.characters),
-            Self::bigram_map(&mut self.bigram_map, layout, &language_data.bigrams),
-            Self::disjoint_map(&mut self.disjoint_map, layout, &language_data.trigrams),
-            Self::bigram_map(&mut self.skip1_map, layout, &language_data.skipgrams),
-            Self::bigram_map(&mut self.skip2_map, layout, &language_data.skipgrams2),
-            Self::bigram_map(&mut self.skip3_map, layout, &language_data.skipgrams3),
-            Self::trigram_map(&mut self.trigram_map, layout, &language_data.trigrams),
-        );
+        // The seven builders write disjoint fields, so rayon runs them
+        // concurrently — parallelism inside the implementation, where
+        // it belongs, not in the adapters calling it.
+        rayon::scope(|s| {
+            s.spawn(|_| Self::char_map(&mut self.char_map, layout, &language_data.characters));
+            s.spawn(|_| Self::bigram_map(&mut self.bigram_map, layout, &language_data.bigrams));
+            s.spawn(|_| {
+                Self::disjoint_map(&mut self.disjoint_map, layout, &language_data.trigrams)
+            });
+            s.spawn(|_| Self::bigram_map(&mut self.skip1_map, layout, &language_data.skipgrams));
+            s.spawn(|_| Self::bigram_map(&mut self.skip2_map, layout, &language_data.skipgrams2));
+            s.spawn(|_| Self::bigram_map(&mut self.skip3_map, layout, &language_data.skipgrams3));
+            s.spawn(|_| Self::trigram_map(&mut self.trigram_map, layout, &language_data.trigrams));
+        });
     }
 
-    async fn char_map(a: &mut [f32; 30], layout: &Layout, hash_map: &HashMap<String, f32>)
+    fn char_map(a: &mut [f32; 30], layout: &Layout, hash_map: &HashMap<String, f32>)
     {
         for (i, char) in layout.matrix.iter().enumerate()
         {
@@ -59,7 +63,7 @@ impl StatMatrices
         }
     }
 
-    async fn bigram_map(a: &mut [f32; 900], layout: &Layout, hash_map: &HashMap<String, f32>)
+    fn bigram_map(a: &mut [f32; 900], layout: &Layout, hash_map: &HashMap<String, f32>)
     {
         for (i, c0) in layout.matrix.iter().enumerate()
         {
@@ -73,7 +77,7 @@ impl StatMatrices
         }
     }
 
-    async fn disjoint_map(a: &mut [f32; 900], layout: &Layout, hash_map: &HashMap<String, f32>)
+    fn disjoint_map(a: &mut [f32; 900], layout: &Layout, hash_map: &HashMap<String, f32>)
     {
         for (i, c0) in layout.matrix.iter().enumerate()
         {
@@ -104,7 +108,7 @@ impl StatMatrices
         }
     }
 
-    async fn trigram_map(a: &mut [f32; 27000], layout: &Layout, hash_map: &HashMap<String, f32>)
+    fn trigram_map(a: &mut [f32; 27000], layout: &Layout, hash_map: &HashMap<String, f32>)
     {
         for (i, c0) in layout.matrix.iter().enumerate()
         {

@@ -206,19 +206,9 @@ impl Repl
 
     pub fn rank(&self, rank: Rank)
     {
-        use rayon::iter::*;
-
-        let mut v = self
-            .session
-            .layouts
-            .iter()
-            .par_bridge()
-            .map(|(name, layout)| {
-                let analysis = Analysis::new(layout, &self.session.language_data, false);
-
-                (name, analysis.rank_metric())
-            })
-            .collect::<Vec<_>>();
+        // The parallelism lives inside core (Session::rank_all); the
+        // adapter only sorts and renders.
+        let mut v = self.session.rank_all();
 
         v.sort_by(|(_, s0), (_, s1)| {
             if rank.asc.unwrap_or(true)

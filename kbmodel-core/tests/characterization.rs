@@ -12,7 +12,6 @@
 //! fixing the S3/skip2_map quirk noted below) should update the golden and say
 //! so in the commit message.
 
-use futures::executor::block_on;
 use kbmodel_core::analysis::Analysis;
 use kbmodel_core::data_dir::DataFetch;
 use kbmodel_core::hand::finger::Finger;
@@ -257,7 +256,7 @@ fn zero_matrices_produce_zero_score()
     assert!(matrices.trigram_map.iter().all(|&v| v == 0.0));
 
     let mut stats = Statistics::new();
-    block_on(stats.compute(&qwerty.matrix, &matrices, &false));
+    stats.compute(&qwerty.matrix, &matrices, &false);
 
     assert_close(
         rank_metric(&stats),
