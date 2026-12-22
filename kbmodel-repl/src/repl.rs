@@ -265,10 +265,10 @@ impl Repl
         block_on(t.compute(layout, &self.language_data));
 
         let mut alt = Statistics::new();
-        block_on(alt.compute(layout, &t, &false));
+        block_on(alt.compute(&layout.matrix, &t, &false));
 
         // let stats = LayoutStats::new(&self.language_data, &layout);
-        let heatmap = HeatMap::new(&self.language_data.characters, layout);
+        let heatmap = HeatMap::new(&self.language_data.characters, &layout.matrix);
 
         (alt, heatmap)
     }
@@ -280,7 +280,7 @@ impl Repl
 
         let mut t = StatMatrices::default();
 
-        block_on(t.compute(&layout.matrix, &self.language_data));
+        block_on(t.compute(&layout, &self.language_data));
 
         return t;
     }
@@ -322,7 +322,7 @@ impl Repl
             .par_bridge()
             .map(|(name, layout)| {
                 let mut matrices = StatMatrices::default();
-                block_on(matrices.compute(&layout.matrix, &self.language_data));
+                block_on(matrices.compute(layout, &self.language_data));
 
                 let mut stats = Statistics::default();
                 block_on(stats.compute(&layout.matrix, &matrices, &false));
@@ -613,8 +613,8 @@ impl HeatMap
     pub fn heat(c: char, p: f32) -> String
     {
         use ansi_rgb::{
-            rgb,
             Colorable,
+            rgb,
         };
 
         let complement = 192. - p * 1720.;

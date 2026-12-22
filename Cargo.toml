@@ -21,3 +21,6 @@ members = [
 [[bin]]
 name = "kbmodel"
 path = "./kbmodel-repl/src/bin/main.rs"
+
+[dependencies]
+kbmodel-repl = { path = "kbmodel-repl" }

@@ -1,4 +1,3 @@
-use crate::hand::finger::Finger;
 use core::fmt::{
     Display,
     Formatter,
@@ -29,22 +28,6 @@ impl Index<usize> for Layout
     fn index(&self, index: usize) -> &Self::Output
     {
         &self.matrix[index]
-    }
-}
-
-impl Index<Finger> for Layout
-{
-    type Output = &'a[char];
-
-    #[inline]
-    fn index<'a>(&'a self, index: Finger<>) -> &'a Self::Output
-    {
-        &self
-            .matrix
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| -> bool { i % 10 == (index as usize) })
-            .collect()
     }
 }
 
