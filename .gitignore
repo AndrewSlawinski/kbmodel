@@ -1,5 +1,8 @@
 target
 !.gitignore
+# copyrighted reference paper, owner-supplied; never commit (extracted facts are cited, the PDF is not ours to vendor)
+/buchholz1992.pdf
+/Anthropometric*.pdf
 static/text/*
 static/corpus_configs/custom/*.toml
 static/language_data/reddit.json

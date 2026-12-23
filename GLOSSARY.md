@@ -37,7 +37,7 @@ The **first-class axis** predicting typing performance (keying time, WPM) from g
 The **first-class axis** quantifying wrist deviation/extension exposure (angle × time) as a risk proxy. Shipped with an explicit caveat: an exposure proxy, never a disease prediction.
 
 **Travel mode**:
-The assumption underneath **geometric travel**: return-home (every keystroke is a round trip from the finger's home key) or stay-on-key (distance between consecutive key positions). Both are model-level predictions; an individual typist's real travel needs real-time hand monitoring — future work, out of scope.
+The assumption underneath **geometric travel**: return-home (every keystroke is a round trip from the finger's home key) or stay-on-key (distance between consecutive key positions). Both are model-level predictions; an individual typist's real travel needs real-time hand monitoring — future work, out of scope. The choice is an analysis/run setting of the geometry axis, never a **hand profile** field — it describes the prediction, not the hand (#6).
 _Avoid_: travel type, movement mode
 
 **Effort weight**:
@@ -45,8 +45,20 @@ Per-finger weighting applied to **geometric travel** (default index 1.0 / middle
 _Avoid_: finger strength, effort factor
 
 **Hand profile**:
-The input interface describing the hand: anthropometric parameters (bone lengths, joint ranges) plus modelling parameters (curl, comfort, **effort weight**). Defaults from ANSIR II / Buchholz; the ergonomics model consumes it, the configurator (#6) exposes it.
+The input interface describing the hand: anthropometric parameters (bone lengths, joint ranges) plus **modelling parameters** (curl, comfort, **effort weight**). **Hand length** is the single primary anthropometric input — bone segment lengths derive from it via Buchholz-style fractions; defaults come from the ANSUR II presets. The ergonomics model consumes it, the configurator (#6) exposes it: versioned JSON, one profile for both hands, every parameter carrying a **provenance tag**.
 _Avoid_: hand model, hand preset
+
+**Hand length**:
+The canonical anthropometric input to the **hand profile**: the ANSUR II definition — stylion to fingertip (ADR 0006) — not the wrist-crease→tip measure the reference hand-anatomy site uses. The two differ by several millimetres; the presets anchor to ANSUR II directly, and any cross-site comparison carries the offset as a caveat.
+_Avoid_: hand size (ambiguous), wrist-crease length (the non-canonical measure)
+
+**Provenance tag**:
+Per-parameter label on the **hand profile** recording where its value came from — `ansur-preset`, `measured`, `estimated` (derived from **hand length** via the fractions), or `user` — feeding UI labels and future validation tiers. Provenance says where a number came from; a **validation tier** says how well it is backed.
+_Avoid_: source tag (generic), validation tier (an evidence label, not an origin label)
+
+**Modelling parameters**:
+The **hand profile** parameters that describe how the model predicts rather than how the hand is: curl, comfort, **effort weight**. Schema fields with documented defaults from day one, grouped under the configurator's "Advanced — modelling" section, always carrying heuristic labels (ADR 0001). Comfort stays reserved — a field without editing UI — until the axis that consumes it lands.
+_Avoid_: anthropometric parameters (the opposite set), physical parameters (generic)
 
 **Validation tier**:
 The honesty label carried by every **first-class axis**: validated (outcome-study-backed), proxy (geometric/mechanistic but not outcome-validated), heuristic (community weights, no primary source). Surfaced in the UI so no number is over-claimed.
