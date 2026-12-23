@@ -43,3 +43,13 @@ _Avoid_: hand model, hand preset
 **Validation tier**:
 The honesty label carried by every **first-class axis**: validated (outcome-study-backed), proxy (geometric/mechanistic but not outcome-validated), heuristic (community weights, no primary source). Surfaced in the UI so no number is over-claimed.
 _Avoid_: confidence level, accuracy rating
+
+## Licence and provenance
+
+**MonkeyType-derived material**:
+Material carrying MonkeyType's or monkeytype-offline's *expression*: their code, their bundled wordlists and assets, and copies or mechanically reformatted derivatives of them. kbmodel carries none of it (ADR 0002); the typing-test mechanics are reimplemented from observed behaviour instead. *Behaviour and facts* — scoring formulas, event-log patterns, test flow — are not MonkeyType-derived material.
+_Avoid_: GPL material (wrong axis — copyleft status is not provenance), MonkeyType code (too narrow)
+
+**PD-core**:
+The default that corpus n-gram tables derive only from public-domain / CC0 sources; CC BY-SA material stays in a quarantined lane that never feeds the tables (ADR 0002).
+_Avoid_: open-data core, permissive-only
