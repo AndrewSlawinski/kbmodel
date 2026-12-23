@@ -52,6 +52,20 @@ _Avoid_: hand model, hand preset
 The honesty label carried by every **first-class axis**: validated (outcome-study-backed), proxy (geometric/mechanistic but not outcome-validated), heuristic (community weights, no primary source). Surfaced in the UI so no number is over-claimed.
 _Avoid_: confidence level, accuracy rating
 
+## Typing test
+
+**Layout emulation**:
+The typing test's in-app physical→logical mapping: raw physical keycodes are mapped through the *selected* layout's character grid to the characters that get scored (MonkeyType's layout-emulator pattern, per #11). The only scoring path regardless of **live remap** state — with live remap active, system-delivered characters coincide with the emulation by construction (reference-layout contract). Conceptually the test's in-app remap: it scores what the selected layout would produce without changing what any application receives.
+_Avoid_: layout emulator (MonkeyType's name — fine as prior-art reference), character mapping (too generic)
+
+**Dual-stream event log**:
+The typing test's event log and the remap seam's shared vocabulary: two parallel streams — produced characters (what the selected layout emits, including through **layout emulation**) and the raw physical stream (keycodes + modifier keys) — with monotonic-millisecond timestamps. Scoring derives only from the produced stream; the physical stream feeds ergonomics analytics and the overlay's divergence badge, and is never used for correctness. Types live in `kbmodel-core`.
+_Avoid_: key log (too generic), input capture (an implementation detail)
+
+**Wordlist tier**:
+A frequency-ordered English wordlist bundled for the typing test (v1: 200 / 1k / 5k / 25k, default 1k), built from a Project Gutenberg frequency ranking validated against dwyl membership — not **MonkeyType-derived material** (ADR 0002). Distinct from **validation tier** (an axis-honesty label, ADR 0001): tiers rank vocabulary; validation tiers rank evidence.
+_Avoid_: frequency tier (collides with validation tier), word list (generic)
+
 ## Licence and provenance
 
 **MonkeyType-derived material**:
