@@ -1,0 +1,45 @@
+# kbmodel
+
+Keyboard-layout ergonomics: modelling layouts and form factors, scoring typing strain from corpus n-grams, and the native-Rust GUI lab planned on top of `kbmodel-core`.
+
+## Language
+
+**Live remap**:
+System-wide remapping, active while the app runs: physical keys produce the active layout's characters everywhere, not only inside the app's own capture. Linux-only by decision; cross-platform remapping is out of scope.
+_Avoid_: key remapping (too generic), in-app remap (a narrower, distinct concept — the app's own capture following a layout; do not conflate)
+
+**First-class axis**:
+An ergonomics dimension that gets its own named home in the model — its own metrics, its own input interface, and its own **validation tier** — rather than being folded into another axis. kbmodel's five first-class axes are **sequence strain**, **geometric travel**, **form factor**, **speed prediction**, and **wrist-posture exposure**. Being first-class is a scope statement, not a sequencing one: a first-class axis does not have to ship first.
+_Avoid_: primary axis, main metric, core score
+
+**Sequence strain**:
+The **first-class axis** computed from corpus n-grams (single, bigram and trigram occurrence) — same-finger load, rolls, redirects and skipgrams. This is the existing scoring system.
+_Avoid_: n-gram score, statistical strain
+
+**Geometric travel**:
+The **first-class axis** measuring fingertip movement and reachability from key positions plus the **hand profile** — travel distance, wrist turn, reach classification. A geometric proxy, not an outcome-validated strain measure.
+
+**Form factor**:
+The **first-class axis** capturing board shape — ANSI / ISO / ortho / column-stagger / split, and later tenting. It moves key positions and so feeds every geometric axis; parsed today (`KeyboardType`) but not yet wired into scoring.
+
+**Speed prediction**:
+The **first-class axis** predicting typing performance (keying time, WPM) from geometry via Fitts/KLM-class models. It predicts performance, not strain — a fast layout is not automatically a comfortable one.
+
+**Wrist-posture exposure**:
+The **first-class axis** quantifying wrist deviation/extension exposure (angle × time) as a risk proxy. Shipped with an explicit caveat: an exposure proxy, never a disease prediction.
+
+**Travel mode**:
+The assumption underneath **geometric travel**: return-home (every keystroke is a round trip from the finger's home key) or stay-on-key (distance between consecutive key positions). Both are model-level predictions; an individual typist's real travel needs real-time hand monitoring — future work, out of scope.
+_Avoid_: travel type, movement mode
+
+**Effort weight**:
+Per-finger weighting applied to **geometric travel** (default index 1.0 / middle 1.0 / ring 1.2 / pinky 1.5). A **modelling** parameter, not an anthropometric one — configurable through the **hand profile**, and a placeholder heuristic until research grounds it in real-world data.
+_Avoid_: finger strength, effort factor
+
+**Hand profile**:
+The input interface describing the hand: anthropometric parameters (bone lengths, joint ranges) plus modelling parameters (curl, comfort, **effort weight**). Defaults from ANSIR II / Buchholz; the ergonomics model consumes it, the configurator (#6) exposes it.
+_Avoid_: hand model, hand preset
+
+**Validation tier**:
+The honesty label carried by every **first-class axis**: validated (outcome-study-backed), proxy (geometric/mechanistic but not outcome-validated), heuristic (community weights, no primary source). Surfaced in the UI so no number is over-claimed.
+_Avoid_: confidence level, accuracy rating
