@@ -8,6 +8,14 @@ Keyboard-layout ergonomics: modelling layouts and form factors, scoring typing s
 System-wide remapping, active while the app runs: physical keys produce the active layout's characters everywhere, not only inside the app's own capture. Linux-only by decision; cross-platform remapping is out of scope.
 _Avoid_: key remapping (too generic), in-app remap (a narrower, distinct concept — the app's own capture following a layout; do not conflate)
 
+**Reference layout**:
+The pinned US QWERTY system layout that **live remap**'s emission plans are computed against. The compositor's active layout cannot be read at runtime on Wayland, so remap correctness silently depends on the system actually matching the **reference layout** — the contract is a standing in-app notice, not enforcement.
+_Avoid_: anchor layout, system layout (ambiguous — the user's actual layout may differ)
+
+**Emergency chord**:
+A reserved physical key combination checked against the raw input stream before any remap logic; firing it while **live remap** is active restores system typing immediately and exits the app (v1: Ctrl+Space+Esc — collision-free with every layout grid).
+_Avoid_: panic key, kill switch (the documented out-of-band escape — SSH, a second keyboard — is a separate concept)
+
 **First-class axis**:
 An ergonomics dimension that gets its own named home in the model — its own metrics, its own input interface, and its own **validation tier** — rather than being folded into another axis. kbmodel's five first-class axes are **sequence strain**, **geometric travel**, **form factor**, **speed prediction**, and **wrist-posture exposure**. Being first-class is a scope statement, not a sequencing one: a first-class axis does not have to ship first.
 _Avoid_: primary axis, main metric, core score
