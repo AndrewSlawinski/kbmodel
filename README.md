@@ -29,3 +29,7 @@ The commands:
 
 Layouts live in `static/layouts/<language>/` — three rows of ten keys each — and the corpus frequencies they are measured
 against in `static/language_data/<language>.json`.
+
+## Licence
+
+Apache-2.0 — see [LICENCE.md](LICENCE.md). Data provenance, the independent-implementation statement and the non-affiliation notice: [NOTICE](NOTICE). The licence-posture decision and its clean-room process: [ADR 0002](docs/adr/0002-apache-posture-no-monkeytype-material.md).

@@ -1,0 +1,35 @@
+NOTICE
+=====
+
+kbmodel — keyboard-layout analysis and typing-ergonomics modelling (Oxeylyzer lineage).
+Licence: Apache-2.0. See LICENCE.md. Decision record: docs/adr/0002-apache-posture-no-monkeytype-material.md.
+
+Lineage
+-------
+This repository descends from O-X-E-Y/oxeylyzer (Apache-2.0), itself descended from
+O-X-E-Y/better_keyboard_layout and layout-generator; the original author is Luc Oerlemans.
+Authorship and history live in the git log.
+
+Provenance statements
+---------------------
+Typing-test mechanics (planned, ticket #12):
+  To be independently implemented from observed behaviour, per the mechanics spec derived
+  from research #11 and the clean-room process recorded in ADR 0002. kbmodel is not
+  affiliated with, nor endorsed by, MonkeyType (monkeytypegame/monkeytype) or
+  monkeytype-offline, and carries no code or assets from either project.
+
+Wordlists (planned):
+  Sourced from Project Gutenberg (public domain) frequency rankings and
+  dwyl/english-words (Unlicense). See ADR 0002.
+
+static/language_data/:
+  Precomputed n-gram statistics — not wordlists, not running text.
+  - Tier files (1k/5k/10k/25k/450k.json) were computed before the ADR 0002 decision from
+    wordlists bundled with MonkeyType. They are deprecated interim data and will be
+    replaced with Gutenberg-frequency-derived statistics (ticket #14). The verbatim
+    wordlist copy that once lived in the tree (450k.txt) and the statistics file derived
+    from MonkeyType's quotes corpus (mt.json) exist only in git history; a filter-repo
+    purge is scheduled after the replacement lands.
+  - english*.json files were computed from an undocumented 2021 corpus ("iweb"; per the
+    original author, "shai + some random books"). Not MonkeyType-derived; provenance
+    caveat documented in ADR 0002; re-sourcing via ticket #14.
