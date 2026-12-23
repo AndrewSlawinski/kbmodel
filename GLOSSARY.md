@@ -73,5 +73,27 @@ Material carrying MonkeyType's or monkeytype-offline's *expression*: their code,
 _Avoid_: GPL material (wrong axis — copyleft status is not provenance), MonkeyType code (too narrow)
 
 **PD-core**:
-The default that corpus n-gram tables derive only from public-domain / CC0 sources; CC BY-SA material stays in a quarantined lane that never feeds the tables (ADR 0002).
+The default that corpus n-gram tables derive only from public-domain / CC0 sources; CC BY-SA material stays in a quarantined lane that never feeds the tables (ADR 0002). #14 tightened the reading: strict PD/CC0, CC BY included in neither lane for v1 (ADR 0005).
 _Avoid_: open-data core, permissive-only
+
+## Corpus pipeline
+
+**Corpus conformance**:
+The gate stack — language ID, minimum length, quality heuristics, dedup — that scraped text must pass, on raw text, to be eligible for the n-gram tables. Only **PD-core** sources may feed the tables; conformance is per-build and recorded in a **provenance manifest** (ADR 0005).
+_Avoid_: data cleaning (generic), quality gate (implies a single gate)
+
+**Canonical normalisation**:
+The single text convention every conformant text undergoes before n-gram counting — lowercase, the 37-key alphabet (a–z + 11 punctuation), no space or digit keys, normalised probability maps. The contract of `static/language_data/english.json`, canonical for all regenerated tables (ADR 0005).
+_Avoid_: tokenisation (a different step), text format
+
+**Provenance manifest**:
+The committed per-build record — sources with licences, retrieval dates, content hashes, gate pass/reject counts, dedup survivors, pipeline version — that makes the **PD-core** claim verifiable rather than asserted (ADR 0005).
+_Avoid_: data dictionary, changelog
+
+**Domain tag**:
+A flat best-effort category (general, literary, technical, legal, medical) assigned to conformant text for register-balance reporting. Metadata, never an intake gate; tags keep per-domain table slicing a future option that needs no convention change (ADR 0005).
+_Avoid_: category (overloaded with keyboard categories), corpus label
+
+**Register mix**:
+The spread of text registers (literary, encyclopedic, governmental, …) a corpus draws from. The v1 **PD-core** sources yield a literary/encyclopedic/governmental mix; conversational and news registers are licence-excluded, so the bias is accepted and documented rather than compensated (ADR 0005).
+_Avoid_: domain spread, text variety
