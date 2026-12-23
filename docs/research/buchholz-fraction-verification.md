@@ -54,7 +54,7 @@ Findings:
 - **the typing cat**: wrist crease → middle-fingertip — **matches the paper**.
 - **ANSUR II** (source of #6's presets): **wrist stylion → middle-fingertip** (per #5's extraction) — several millimetres apart.
 
-ADR 0006 (written before verification) makes the ANSUR II stylion definition canonical and states that verification "must establish which definition the paper's fractions assume — any offset is absorbed into the fractions as a documented data fix, never into a silent unit switch." Verification establishes: **wrist crease**. No held source quantifies the stylion↔crease offset (direction or magnitude); worst-case effect on the longest segment ≈ 0.46 × offset (~2 mm at a 5 mm offset) — below key pitch (19.05 mm) but systematic. Per the ADR this is carried as a **documented uncertainty** on estimated values, not a fabricated numeric correction. Switching the canonical definition to wrist-crease→longest-fingertip would be an ADR 0006 amendment if the owner prefers alignment with the data source over a bony measurement landmark — owner notified 2026-12-24.
+ADR 0006 (written before verification) makes the ANSUR II stylion definition canonical and states that verification "must establish which definition the paper's fractions assume — any offset is absorbed into the fractions as a documented data fix, never into a silent unit switch." Verification establishes: **wrist crease**. No held source quantifies the stylion↔crease offset (direction or magnitude); worst-case effect on the longest segment ≈ 0.46 × offset (~2 mm at a 5 mm offset) — below key pitch (19.05 mm) but systematic. Per the ADR this is carried as a **documented uncertainty** on estimated values, not a fabricated numeric correction. Switching the canonical definition to wrist-crease→longest-fingertip would be an ADR 0006 amendment if the owner prefers alignment with the data source over a bony measurement landmark — owner decided 2026-12-24: **keep stylion** — ADR 0006 stands without amendment; verification outcome recorded in the ADR's new section.
 
 ## 5. Related material & correction
 
@@ -66,5 +66,5 @@ ADR 0006 (written before verification) makes the ANSUR II stylion definition can
 1. Ship **Table 4** (§2) as the estimator's fraction source — primary source, fully cited.
 2. Validation tier: **proxy — verified against primary source** (regressions, n = 6 cadaver hands, HL 165.6–200.2 mm). Hand lengths outside the range (the typing cat allows 140–230 mm) get an explicit extrapolation flag in the UI.
 3. Segment-1 definition (carpometacarpal kinematic segment vs true metacarpal) = a documented build-time modelling choice for the planar reach model; do not inherit the typing cat's substituted constants.
-4. Resolve the ADR 0006 definition question with the owner: keep stylion + uncertainty note, or amend to wrist crease.
+4. ADR 0006 definition question — **resolved**: owner chose **keep stylion** + uncertainty note (2026-12-24); no amendment.
 5. #16 (effort-weight grounding) is unaffected by this verification.
