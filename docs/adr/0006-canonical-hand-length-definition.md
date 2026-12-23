@@ -15,3 +15,7 @@ The hand-anatomy configurator (issue #6) takes **hand length** as the single pri
 - The GLOSSARY carries **hand length** as a defined term; this ADR is the citation the configurator build ticket points at.
 - Saved profiles and future measurement protocols are definition-stable; switching later would be a `schema_version` event, not a quiet rebase.
 - Cross-site comparisons (against the reference model's published figures) carry the definition-offset caveat wherever they appear.
+
+## Verification outcome (2026-12-24)
+
+Verification (#17, closed same day — the owner supplied the paywalled paper) established that the Buchholz 1992 fractions assume **distal wrist crease → tip of the long finger**: the reference site's definition, not the canonical one. No held source quantifies the stylion↔crease offset; worst-case effect on the longest segment ≈ 0.46 × offset (~2 mm at a 5 mm offset), below key pitch (19.05 mm). Per this ADR's absorption clause, the offset is carried as a **documented uncertainty on estimated values**, not a fabricated numeric correction. **Owner decision 2026-12-24: keep stylion as canonical — this ADR stands as committed, no amendment.** Findings: `docs/research/buchholz-fraction-verification.md`, branch `research/buchholz-fraction-verification`.
