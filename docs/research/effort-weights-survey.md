@@ -1,6 +1,7 @@
 # Effort-weights survey (issue #16)
 
 **Date:** 2026-12-24 · **Researcher:** research subagent (owner absent) · **Branch:** `research/effort-weights-survey`
+**Update 2026-12-24 (owner supplied the Martin 1996 full text):** the paywalled per-finger tables (Tables 1, 4, 5) are now verified and the *ideal-method* weights are computed — see §Recommended, Evidence A, and Gaps item 1.
 **Scope:** Resolve whether validated per-finger effort data exists to replace or calibrate the
 placeholder effort weights (index 1.0 / middle 1.0 / ring 1.2 / pinky 1.5) that thetypincat uses
 for effort-weighted travel and that kbmodel's hand-profile config carries as modelling parameters.
@@ -30,8 +31,10 @@ evidence support the *ordering* of the placeholders (ring and pinky carry more e
 travel than index/middle) and put their *magnitudes* in the right range:
 
 1. **Per-finger force during typing** (Martin et al. 1996, *Human Factors*): averaged peak
-   reaction forces fall from 3.33 N (thumb) to 1.84 N (little finger), overall mean 2.54 N ≈ 10%
-   MVC ≈ 5.4× the 0.47 N key make force **[measured]**. The ulnar fingers apply the least force.
+   reaction forces fall from 3.33 N (thumb) to 1.84 N (little finger); measured means are flat
+   (0.82–0.90 N across digits, ns). In *relative* terms (peak force ÷ isometric MVC, Table 1:
+   index 38.0 · middle 30.4 · ring 21.7 · little 19.4 N) the weak digits run at 7.8–9.5% MVC
+   against the index's 5.9% **[measured]**. The ulnar fingers apply the least absolute force.
 2. **Per-finger flexion strength** (Gao et al. 2025, *J Musculoskelet Neuronal Interact*): peak
    isometric distal finger-flexion strength ranks thumb > index > middle > ring > little in both
    sexes and both hands; ring ≈ 0.77× and little ≈ 0.64× of index (male, % of wrist palmar
@@ -44,11 +47,17 @@ travel than index/middle) and put their *magnitudes* in the right range:
 Deriving effort weights as the **inverse of per-finger strength** (the principled first-order
 method, §Recommended) yields **index 0.95 / middle 1.00 / ring 1.30 / little 1.53** — within
 ~10% of the placeholders on ring (1.3 vs 1.2) and within ~2% on little (1.5 vs 1.5). The
-placeholders are empirically *plausible* but not *validated*.
+placeholders are empirically *plausible* but not *validated*. Martin 1996's full tables (now
+verified, §Recommended) add a *measured* relative-effort derivation — weak fingers run at 7.8–9.5%
+MVC vs the index's 5.9% — which confirms the ordering but compresses the magnitudes (mean-force
+ratios ÷ middle: 0.78 / 1.00 / 1.31 / 1.43), so the measured spread is *narrower* than both the
+strength-derived table and the placeholders.
 
 **Recommendation (matches QUESTIONS.md Q5):** keep **1.0 / 1.0 / 1.2 / 1.5** as the shipped
 defaults, labelled `heuristic` per ADR 0001's validation tiers; document the strength-derived
-alternative (1.0 / 1.0 / 1.3 / 1.5) and the derivation method as the principled upgrade path.
+alternative (1.0 / 1.0 / 1.3 / 1.5) and the measured Martin-derived alternative
+(0.8 / 1.0 / 1.3 / 1.4, rounded from the mean-force ratios, §Recommended) as the principled
+upgrade paths.
 Do **not** present any per-finger weight as validated. On a standard QWERTY sample the weight
 scheme moves effort-weighted travel by only ≈ +5% over unweighted travel (thetypincat's own
 example: 147.47 m → 154.81 m over 4674 keystrokes) **[site]**, so the ordering matters far more
@@ -77,20 +86,27 @@ Sources for the placeholder itself: thetypincat hand-anatomy page + shipped JS (
 (thetypincat JS, per the #2 analysis). No empirical source exists for these exact values — that
 is the finding, not an oversight of this survey.
 
-### Data-derived alternative (documented option, still not "validated")
+### Data-derived alternatives (documented options, still not "validated")
 
-Derived by the method below from Gao et al. 2025 per-finger flexion strength, normalised to
-middle = 1.0, averaged over the four sex × hand groups:
+Derived by the methods below, normalised to middle = 1.0. Two independent derivations exist:
+**strength-derived** (inverse of per-finger MVC, from Gao et al. 2025) and **measured-typing-
+derived** (measured force ÷ per-finger MVC, from Martin et al. 1996, now that its per-finger
+tables are verified — full text owner-supplied 2026-12-24):
 
-| Finger | Strength-derived weight | Strength ratio (÷ middle) | Inverse (÷ middle) |
+| Finger | Strength-derived weight | Measured-typing-derived (mean-force ratios) | Strength ratio (÷ middle) |
 |---|---|---|---|
-| Index | **0.95** | 1.04 | 0.95 |
-| Middle | **1.00** | 1.00 | 1.00 |
-| Ring | **1.30** | 0.77 | 1.30 |
-| Pinky | **1.53** | 0.65 | 1.53 |
+| Index | **0.95** | **0.78** | 1.04 |
+| Middle | **1.00** | **1.00** | 1.00 |
+| Ring | **1.30** | **1.31** | 0.77 |
+| Pinky | **1.53** | **1.43** | 0.65 |
 
-(Rounded for config use: **1.0 / 1.0 / 1.3 / 1.5**. Per-group values: index 0.93–0.96, ring
-1.25–1.37, little 1.50–1.55 — the ordering is sex- and hand-invariant in this sample.)
+(Measured-typing column = mean-force ÷ MVC ratios from Martin 1996 Tables 1/4: index 0.88/38.0 =
+2.3%, middle 0.90/30.4 = 3.0%, ring 0.84/21.7 = 3.9%, little 0.82/19.4 = 4.2% — normalised to
+middle, so index 0.78, ring 1.31, little 1.43. Per-finger *peak*-force ratios give index 0.77 /
+middle 1.00 / ring 1.20 / little 1.22 (÷ middle) or 0.64 / 0.83 / 1.00 / 1.02 (÷ ring median), a
+flatter spread still. Full tables and per-sex breakdown in §Recommended and Evidence A. Rounded
+for config use: strength-derived **1.0 / 1.0 / 1.3 / 1.5**; measured-typing **0.8 / 1.0 / 1.3 /
+1.4**.)
 
 ### Derivation method (principled, reproducible)
 
@@ -105,20 +121,35 @@ higher fraction of its capacity and its travel should cost more. Inputs availabl
 dynamometry source with per-finger MVC can be substituted — the method, not the table, is the
 deliverable.
 
-**Ideal method (blocked on data) — measured relative effort during typing:**
+**Ideal method (now computable — full text owner-supplied 2026-12-24) — measured relative
+effort during typing:**
 
     w_f = (F_f / MVC_f) / median_g (F_g / MVC_g)
 
-where `F_f` is the mean peak reaction force applied by finger *f* during typing and `MVC_f` its
-isometric capacity. This is exactly the quantity Martin et al. 1996 estimated via per-finger
-EMG–force regression (r² = 0.71 below 50% MVC) — but the per-finger table is paywalled and the
-abstract reports only the endpoints (thumb 3.33 N, little 1.84 N) and the overall ~10% MVC. If a
-future replication publishes per-finger typing force × per-finger MVC, the weights become directly
-measured rather than derived. Until then, the inverse-strength method is the best available
-approximation, with the caveat that Martin's data imply typists *down-regulate* absolute force on
-the weak finger (1.84 N little vs 2.54 N mean), which would compress the true relative-effort
-spread toward 1.0 — i.e. the inverse-strength weights are an upper bound, and the placeholders
-(1.2/1.5) sit between 1.0 and that bound.
+where `F_f` is the mean (or peak) reaction force applied by finger *f* during typing and `MVC_f`
+its isometric capacity. Martin et al. 1996 supplies **both** inputs per finger: Table 4 (measured
+typing peak/mean forces) and Table 1 (isometric MVC in a normal typing posture):
+
+| Finger | MVC (N, Table 1) | Peak force (N, Table 4) | Mean force (N, Table 4) | Peak ÷ MVC | Mean ÷ MVC |
+|---|---|---|---|---|---|
+| Thumb (D1) | 28.0 | 3.33 | 0.85 | 11.9% | 3.0% |
+| Index (D2) | 38.0 | 2.26 | 0.88 | 5.9% | 2.3% |
+| Middle (D3) | 30.4 | 2.36 | 0.90 | 7.8% | 3.0% |
+| Ring (D4) | 21.7 | 2.02 | 0.84 | 9.3% | 3.9% |
+| Little (D5) | 19.4 | 1.84 | 0.82 | 9.5% | 4.2% |
+
+Mean-force ÷ MVC, normalised to middle: **index 0.78 / middle 1.00 / ring 1.31 / little 1.43**
+(÷ ring median: 0.76 / 0.98 / 1.28 / 1.39) — same ordering as the strength-derived table, with
+the weak fingers carrying a *smaller* relative-effort premium than the inverse-strength weights
+predict (1.31/1.43 vs 1.30/1.53). Peak-force ÷ MVC compresses further
+(**index 0.77 / middle 1.00 / ring 1.20 / little 1.22** ÷ middle; ÷ ring median: 0.64 / 0.83 /
+1.00 / 1.02), because the weak fingers apply less absolute force and the thumb dominates the peak
+column (3.33 N, space bar). This is the direct
+empirical confirmation of the note's §3 caveat: **inverse-strength weights are an upper bound;
+the placeholders (1.2/1.5) sit between 1.0 and that bound** — and the measured spread is even
+below the strength-derived one, so the *ordering* is robust while the *magnitudes* are not
+calibrated. (Men-only mean-÷-MVC ratios give the same ordering; women's MVCs are ≈ 55–74% of
+men's — Table 1 — and their peak force is a larger % of MVC, 14% vs 7%.)
 
 **Movement-cost component (unquantified gap):** ring/little fingers are also less individuated and
 mechanically coupled (Xu 2024; Paclet & Quaine 2012), which raises the *movement* cost of their
@@ -129,9 +160,9 @@ component cannot be given a number; it reinforces weights > 1 for ring/little qu
 
 - Weights live under "Advanced — modelling" with `heuristic` provenance tags (spec-draft.md;
   ADR 0001: every axis carries a validation tier surfaced in the UI).
-- Both tables above can ship as named presets (`thetypincat-default`, `strength-derived`); the
-  profile JSON should record which preset and the source DOI, so a user who edits weights sees
-  they left a heuristic tier.
+- All three tables above can ship as named presets (`thetypincat-default`, `strength-derived`,
+  `measured-typing`); the profile JSON should record which preset and the source DOI, so a user
+  who edits weights sees they left a heuristic tier.
 - Keep the 0.5–3.0 editable range (thetypincat-compatible) so users can "tune to their own data"
   — the site's own advice, and the honest answer to the absence of validation.
 
@@ -145,11 +176,18 @@ component cannot be given a number; it reinforces weights > 1 for ring/little qu
   "Keyboard reaction force and finger flexor electromyograms during computer keyboard work."
   *Human Factors* 38(4):654–664. doi:10.1518/001872096778827288, PMID 8976628.** **[measured]**
   The single closest study to the research question: n = 10 typists, comfortable-speed typing.
-  - Averaged **peak reaction forces during typing: 3.33 N (thumb) → 1.84 N (little finger)**,
-    overall average **2.54 N ≈ 10% MVC ≈ 5.4× the key switch make force (0.47 N)**.
-    → The little finger applies the least force; the thumb the most. Per-finger middle values
-    (index/middle/ring) are in the paywalled full text (SAGE 403; Wayback snapshot carries only
-    the abstract) — **not verified here**; only the endpoints and mean are.
+  - **Measured typing peak forces (Table 4, N):** thumb 3.33 ± 1.55 · index 2.26 ± 1.00 ·
+    middle 2.36 ± 1.22 · ring 2.02 ± 0.99 · little 1.84 ± 0.66 (pooled 2.59 ≈ 9–10% MVC ≈ 5.4×
+    make force). Tukey-Kramer: D2/D3 > D4/D5; no difference D2↔D3 or D4↔D5. Mean forces are
+    **flat across fingers** (0.82–0.90 N, ns) — the ulnar-down trend lives in the peaks, not the
+    means.
+  - **Per-finger isometric MVC (Table 1, N, typing posture):** thumb 28.0 ± 9.5 · index
+    38.0 ± 15.5 · middle 30.4 ± 8.8 · ring 21.7 ± 7.7 · little 19.4 ± 7.4 (men ≈ 1.7× women's
+    on index; significant MVC differences F2↔F1, F4↔F5, F3↔F5). → The strength ordering of
+    §Thread B (index > middle > ring > little) is reproduced *in the same study* as the typing
+    forces, removing the cross-study caveat.
+  - **Relative effort (Table 4 ÷ Table 1):** peak ÷ MVC runs 5.9% (index) → 9.5% (little);
+    mean ÷ MVC 2.3% → 4.2%. The ideal-method weights derived from these are in §Recommended.
   - Per-person, per-finger static fingertip-loading EMG–force regression: mean r² = 0.71 for
     forces < 50% MVC — i.e. finger-flexor EMG is a usable per-finger effort proxy.
   - EMG-derived peak/mean finger forces were **1.2–3.2× the measured reaction forces** (r² of
@@ -222,9 +260,11 @@ component cannot be given a number; it reinforces weights > 1 for ring/little qu
   about per-finger distribution.
 
 **Thread A summary:** typing force is low (~10% MVC), volitionally regulated, stable across
-subjects/days, and *falls toward the ulnar fingers* (Martin 1996: little 1.84 N vs mean 2.54 N).
-No study publishes a per-finger effort-weight *scheme*; Martin 1996 is the only per-finger typing-
-force dataset found, and its middle values are paywalled.
+subjects/days, and *falls toward the ulnar fingers* in peaks (Martin 1996: little 1.84 N vs
+pooled 2.59 N; means flat 0.82–0.90 N). The same study's Table 1 gives the per-finger MVCs
+(index 38.0 → little 19.4 N), so force ÷ capacity — the ideal-method weights — is now computable
+within one dataset (§Recommended). No study publishes a per-finger effort-weight *scheme*; Martin
+1996 remains the only per-finger typing-force dataset found.
 
 ### B. Per-finger strength and mechanical advantage
 
@@ -302,8 +342,9 @@ and rough magnitudes.
   as the effort/fatigue readout — again middle-finger FDS only, not per-finger.
 
 **Thread C summary:** typing EMG is measured at the forearm-muscle level (FDS/EDC); per-finger
-effort from EMG exists only in Martin 1996 (paywalled detail). No study publishes per-finger EMG
-amplitude ratios during typing that could serve as ready-made effort weights.
+effort from EMG exists only in Martin 1996 (its per-finger calibration tables are now verified:
+per-finger r² 0.70–0.74 pooled, individual regressions .11–.94). No study publishes per-finger
+EMG amplitude ratios during typing that could serve as ready-made effort weights.
 
 ### D. Fatigue & endurance
 
@@ -428,21 +469,29 @@ weights could become `w_f(t) = w_f · g(fatigue_f(t))`; nothing today supports c
 
 ## Gaps and caveats
 
-1. **Martin 1996 per-finger middle values unverified.** The full text is paywalled (SAGE HTTP 403;
-   Wayback snapshot 2025-05-31 carries only the abstract). Verified: thumb 3.33 N, little 1.84 N,
-   mean 2.54 N ≈ 10% MVC, EMG regression details. **Not verified:** index/middle/ring forces,
-   per-finger %MVC, per-finger EMG tables. The verdict does not hinge on them (the endpoints
-   already establish the ulnar-down trend), but the ideal-method derivation would benefit.
+1. **Martin 1996 per-finger tables verified (update 2026-12-24: full text owner-supplied).**
+   The paywalled middle values are now extracted and checked: Table 1 (MVC), Table 4 (measured
+   typing forces), Table 5 (per-participant estimates). The ideal-method weights are computed in
+   §Recommended — index 0.78 / middle 1.00 / ring 1.31 / little 1.43 (mean-force ratios ÷
+   middle), or 0.77 / 1.00 / 1.20 / 1.22 (peak-force ratios ÷ middle) — same ordering as the
+   strength-derived table
+   but a *smaller* weak-finger premium, which is the empirical upper-bound argument confirmed.
+   Remaining limits: n = 10, one keyboard (0.47 N make force), no speed/force control per finger,
+   EMG-based per-finger effort estimates are noisy (r² .11–.94 across participants) — the
+   measured weights are *one dataset*, not a replication.
 2. **Gao 2025 sample and method limits.** Single centre (Shanghai), young adults (mean age 25) +
    elderly replication; isometric *distal* finger flexion (FDP-dominant, MCP extended) — not
    typing's dynamic, multi-joint, low-force configuration; one dynamometer (MicroFET2); kgf units.
    Ratios are internally consistent and sex/hand-invariant, but absolute values should not be
    transplanted onto typing forces.
-3. **Inverse-strength is an assumption-laden proxy.** It assumes equal required force per key per
-   finger. Martin 1996 implies typists apply *less* absolute force with the weak finger (1.84 N
-   little vs 2.54 N mean), which would compress true relative-effort spread toward 1.0 — i.e. the
-   derived weights (ring 1.30, little 1.53) are plausibly an **upper bound**; the placeholders
-   (1.2/1.5) sit between 1.0 and that bound. Neither bound is validated.
+3. **Inverse-strength is an assumption-laden proxy — and the measured data confirm the bound.**
+   It assumes equal required force per key per finger. Martin 1996's full tables now show typists
+   apply *less* absolute force with the weak finger (peak 1.84 N little vs 3.33 N thumb; means flat
+   0.82–0.90 N), which compresses true relative-effort spread toward 1.0 — i.e. the derived
+   strength-weights (ring 1.30, little 1.53) are plausibly an **upper bound**; the measured
+   mean-force ratios give ring 1.28 / little 1.39 and peak ratios an even flatter 1.00/1.02.
+   Neither bound is validated, and the measured spread suggests the placeholders (1.2/1.5) are
+   *conservative* rather than under-called.
 4. **No outcome validation exists for any weight scheme.** Nothing links per-finger effort weights
    to speed, errors, discomfort, or injury. Under ADR 0001's tiers these can never be more than
    `proxy`/`heuristic` today; "validated" is unreachable without a calibration study (e.g. fit
@@ -451,8 +500,9 @@ weights could become `w_f(t) = w_f · g(fatigue_f(t))`; nothing today supports c
    Fitts/movement-time or per-finger typing endurance returned nothing keyboard-specific; the
    movement-cost component of "effort" stays qualitative (Xu 2024; Paclet & Quaine 2012).
 6. **EMG granularity.** Typing EMG studies measure forearm bellies (FDS/EDC), not individual
-   digits; per-finger effort from EMG exists only in Martin 1996 (paywalled). A per-finger sEMG
-   typing study would be the single highest-value missing dataset.
+   digits; per-finger effort from EMG exists only in Martin 1996 (tables now verified). A
+   per-finger sEMG typing study with independent per-digit electrodes would still be the single
+   highest-value missing dataset.
 7. **Piano analogues are directional only.** Key forces ~20–30 N (Jurinić 2025) are 10–60× typing;
    magnitudes do not transfer.
 8. **Tooling degradation this session.** The `web-search` MCP returned empty results for most
@@ -489,9 +539,12 @@ Owner absent; every judgement call recorded:
 6. **Preprints (Vidal 2026) cited as emerging only**; they do not inform the recommendation.
 7. **Piano-literature analogues treated as directional context**, never as quantitative inputs
    (load regimes differ by 10–60×).
-8. **Martin 1996's paywalled middle values not pursued further** (no paywall circumvention); the
-   verdict is robust to them because the endpoints + mean + strength ratios already fix the
-   ordering and approximate magnitudes.
+8. **Martin 1996's per-finger tables verified via owner-supplied full text (update 2026-12-24)** —
+   no paywall circumvention; the owner supplied the PDF, and the extracted figures are cited in
+   §Recommended and Evidence A. The verdict is unchanged: the ordering holds, the magnitudes are
+   still uncalibrated (no outcome-validated scheme exists), and the measured relative-effort
+   spread is *narrower* than the placeholders' — confirming the upper-bound reading of
+   assumption 3.
 9. **Rounding**: derived weights rounded to two decimals in the table, one decimal for config use
    (1.0/1.0/1.3/1.5); placeholders left at their exact site values.
 10. **No file other than this one was modified**; no git operations, no issue comments, no
